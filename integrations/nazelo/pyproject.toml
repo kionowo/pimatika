@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=65.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pimatika-nazelo"
+version = "0.1.0"
+description = "Compile a signed permit's usage contracts into a naZelo eBPF egress allow-list"
+authors = [{name = "Kionowo", email = "support@pimatika.dev"}]
+readme = "README.md"
+# One version, floor and ceiling. 3.13 is not adopted yet and 3.11 is no
+# longer tested anywhere: every workflow in this workspace runs 3.12, and
+# the devcontainer does too. An open range advertises support for versions
+# nothing here exercises — the failure then lands on the user, at import.
+requires-python = ">=3.12,<3.13"
+license = { text = "BUSL-1.1" }
+# Plain dependencies. They were the `nazelo` and `verify` extras, and the one
+# consumer installs this package to project a VERIFIED permit onto naZelo:
+# without the binding `permit_to_nazelo_rules` refuses every permit, and
+# without naZelo there is nothing to project onto. An install that left either
+# out was a broken install, discovered at the first run.
+dependencies = [
+    "pyyaml>=6.0",
+    "pimatika>=0.1.0",
+    "nazelo>=0.1.0",
+]
+
+# Kept, empty, so `pimatika-nazelo[nazelo,verify]` written before still
+# resolves: both are in the dependencies now.
+[project.optional-dependencies]
+nazelo = []
+verify = []
+
+# No [tool.uv.sources] here. `nazelo = { workspace = true }` made the package
+# uninstallable from source anywhere but inside the workspace: uv refused with
+# "references a workspace in tool.uv.sources, but is not a workspace member".
+# The workspace root declares both as workspace sources for every member, so
+# the workspace still resolves them locally.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["pimatika_nazelo*"]

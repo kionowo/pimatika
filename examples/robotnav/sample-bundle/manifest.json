@@ -1,0 +1,8 @@
+{
+  "bundle_version": "1",
+  "permit": "permit.yaml",
+  "evidence": "evidence.jsonl",
+  "registry": "registry.json",
+  "model_digest": "blake3:63b914eabc6c9e39f7d19b0bc1f5dcdb42119294e4ebf6c6444f506e2080a53e",
+  "created_at": "2026-10-21T12:54:39Z"
+}

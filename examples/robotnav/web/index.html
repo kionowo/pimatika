@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>robotnav — sealed sense-and-avoid</title>
+  <link rel="stylesheet" href="/web/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>robotnav <span class="muted">· sealed sense-and-avoid</span></h1>
+    </div>
+    <div class="meta" id="meta">
+      <span id="model" class="mono muted">model —</span>
+      <span id="signer" class="mono muted">signer —</span>
+    </div>
+    <p class="honesty">Proves <b>provenance</b> — this model, this frame, this decision, tied to the signed build.
+      It does <b>not</b> prove the decision is correct or safe.</p>
+  </header>
+
+  <main>
+    <!-- Panel 1: perception -->
+    <section class="panel perception">
+      <div class="panel-head"><h2>Perception</h2>
+        <div class="controls">
+          <button id="play">▶ Play</button>
+          <label>speed <select id="speed">
+            <option value="600">slow</option>
+            <option value="300" selected>1×</option>
+            <option value="120">fast</option>
+          </select></label>
+          <label><input type="checkbox" id="loop" /> loop</label>
+        </div>
+      </div>
+      <div class="stage">
+        <img id="frame" alt="frame" />
+        <div id="decision" class="decision">—</div>
+      </div>
+      <div class="framebar"><span id="frameno" class="mono">frame 0/0</span>
+        <span id="latency" class="mono muted"></span></div>
+    </section>
+
+    <!-- Panel 2: evidence -->
+    <section class="panel evidence">
+      <div class="panel-head"><h2>Evidence chain</h2>
+        <div class="counters">
+          <span class="chip sealed" id="c-sealed">0 sealed</span>
+          <span class="chip avoid" id="c-avoid">0 avoid</span>
+          <span class="chip clear" id="c-clear">0 clear</span>
+        </div>
+      </div>
+      <ol id="chain" class="chain"></ol>
+    </section>
+
+    <!-- Panel 3: auditor -->
+    <section class="panel auditor">
+      <div class="panel-head"><h2>Auditor <span class="muted">· no secret, pins the key</span></h2></div>
+      <p class="muted small">A third party verifies the exported bundle offline — signed permit, full chain,
+        and journal↔build↔model cross-anchoring. Then flip one byte and watch it fail.</p>
+      <div class="audit-actions">
+        <button id="verify" class="primary">Verify bundle</button>
+        <button id="tamper" class="danger">Tamper a byte &amp; re-verify</button>
+      </div>
+      <div id="verdict" class="verdict"></div>
+      <ul id="checks" class="checks"></ul>
+    </section>
+  </main>
+
+  <script src="/web/app.js"></script>
+</body>
+</html>

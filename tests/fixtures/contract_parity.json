@@ -1,0 +1,217 @@
+{
+ "about": "One list of usage-contract targets, read by three implementations that must agree: the Rust contract (pimatika-core: WorkloadPermit::sign_yaml/load_and_verify and target::resolve \u2014 the authority), the SaaS signer's pre-flight (pimatika-saas: validate_permit_contract), and the kernel translation (integrations/nazelo: contracts_to_targets). `accept` is the Rust verdict; `port` the port it resolves to; `transport` what the protocol runs over; `nazelo` is compile, unsupported (valid contract, no faithful kernel rule) or reject.",
+ "cases": [
+  {
+   "name": "https-default",
+   "target": "https://api.example.com",
+   "allowed_methods": [
+    "GET"
+   ],
+   "accept": true,
+   "port": 443,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "http-default",
+   "target": "http://api.example.com",
+   "allowed_methods": [
+    "POST"
+   ],
+   "accept": true,
+   "port": 80,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "https-explicit-port",
+   "target": "https://api.example.com:8443",
+   "allowed_methods": [
+    "GET"
+   ],
+   "accept": true,
+   "port": 8443,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "modbus-methods-omitted",
+   "target": "modbus://plc.local",
+   "accept": true,
+   "port": 502,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "s7",
+   "target": "s7://plc.local",
+   "accept": true,
+   "port": 102,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "mqtt-topic-as-method",
+   "target": "mqtt://broker.local",
+   "allowed_methods": [
+    "sensors/temperature"
+   ],
+   "accept": true,
+   "port": 1883,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "mqtts",
+   "target": "mqtts://broker.local",
+   "accept": true,
+   "port": 8883,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "opc-ua",
+   "target": "opc.tcp://server.local",
+   "accept": true,
+   "port": 4840,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "coap",
+   "target": "coap://device.local",
+   "accept": true,
+   "port": 5683,
+   "transport": "udp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "coaps",
+   "target": "coaps://device.local",
+   "accept": true,
+   "port": 5684,
+   "transport": "udp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "dnp3",
+   "target": "dnp3://rtu.local",
+   "accept": true,
+   "port": 20000,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "bacnet",
+   "target": "bacnet://controller.local",
+   "accept": true,
+   "port": 47808,
+   "transport": "udp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "modbus-explicit-port",
+   "target": "modbus://plc.local:5020",
+   "accept": true,
+   "port": 5020,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "grpc-methods-omitted",
+   "target": "grpc://svc.local/Predict",
+   "accept": true,
+   "port": 443,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "custom-scheme-explicit-port",
+   "target": "amqp://broker.local:5672",
+   "accept": true,
+   "port": 5672,
+   "transport": null,
+   "nazelo": "unsupported"
+  },
+  {
+   "name": "custom-scheme-no-port",
+   "target": "amqp://broker.local",
+   "accept": false,
+   "nazelo": "reject"
+  },
+  {
+   "name": "https-methods-omitted",
+   "target": "https://api.example.com",
+   "accept": false,
+   "nazelo": "compile"
+  },
+  {
+   "name": "modbus-with-path",
+   "target": "modbus://plc.local/coils",
+   "accept": false,
+   "nazelo": "reject"
+  },
+  {
+   "name": "https-with-credentials",
+   "target": "https://user:secret@api.example.com",
+   "allowed_methods": [
+    "GET"
+   ],
+   "accept": false,
+   "nazelo": "reject"
+  },
+  {
+   "name": "modbus-empty-method",
+   "target": "modbus://plc.local",
+   "allowed_methods": [
+    ""
+   ],
+   "accept": false,
+   "nazelo": "compile"
+  },
+  {
+   "name": "enip-alias",
+   "target": "enip://plc.local",
+   "allowed_methods": [
+    "cip:read_tag"
+   ],
+   "accept": true,
+   "port": 44818,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "slmp",
+   "target": "slmp://plc.local",
+   "allowed_methods": [
+    "slmp:batch_read"
+   ],
+   "accept": true,
+   "port": 5007,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "fins",
+   "target": "fins://plc.local",
+   "allowed_methods": [
+    "fins:memory_area_read"
+   ],
+   "accept": true,
+   "port": 9600,
+   "transport": "tcp",
+   "nazelo": "compile"
+  },
+  {
+   "name": "ads",
+   "target": "ads://plc.local",
+   "allowed_methods": [
+    "ads:read"
+   ],
+   "accept": true,
+   "port": 48898,
+   "transport": "tcp",
+   "nazelo": "compile"
+  }
+ ]
+}

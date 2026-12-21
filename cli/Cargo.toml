@@ -1,0 +1,29 @@
+[package]
+name = "pimatika-cli"
+description = "CLI for pimatika-core: sign and verify permits and proof bundles, judge egress requests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+authors.workspace = true
+documentation.workspace = true
+readme = "README.md"
+
+[[bin]]
+name = "pimatika-cli"
+path = "src/main.rs"
+
+[dependencies]
+pimatika-core = { version = "0.1.0", path = "../core" }
+litatoli-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+blake3 = { workspace = true }

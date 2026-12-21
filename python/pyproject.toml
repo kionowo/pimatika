@@ -1,0 +1,31 @@
+[build-system]
+requires = ["maturin>=1.5,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "pimatika"
+version = "0.1.0"
+description = "In-process Python binding for the pimatika egress enforcer (Rust)"
+authors = [{name = "Kionowo", email = "support@pimatika.dev"}]
+readme = "README.md"
+license = { text = "BUSL-1.1" }
+# Floor and ceiling are the interpreters a release builds a wheel for and
+# exercises (release.yml, `wheel-smoke`: install, then allow / deny / another
+# workload, on every platform). An open range would advertise versions nothing
+# here runs — the failure then lands on the user, at import. CI's full suite
+# runs on 3.12.
+requires-python = ">=3.11,<3.14"
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+
+[project.urls]
+Repository = "https://github.com/kionowo/pimatika"
+
+[tool.maturin]
+module-name = "pimatika"

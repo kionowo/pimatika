@@ -1,0 +1,426 @@
+name: Release
+
+# Tag-triggered only. litatoli-core is not on crates.io: it comes from
+# kionowo/litatoli by git, at its tag. A customer gets binaries.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build (must already exist)'
+        required: true
+      build_only:
+        description: 'Build and smoke-test the artefacts, without drafting a release'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    # Bash is used for a smoke test of every platform artefact.
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            # Statically linked: runs on any x86_64 Linux regardless of glibc.
+            name: pimatika-cli-x86_64-linux-static
+            exe: ''
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            name: pimatika-cli-x86_64-linux-gnu
+            exe: ''
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            # The C runtime is linked statically (see `Build`), so the .exe
+            # needs no Visual C++ redistributable.
+            name: pimatika-cli-x86_64-windows.exe
+            exe: .exe
+          - target: aarch64-apple-darwin
+            os: macos-15
+            name: pimatika-cli-aarch64-apple-darwin
+            exe: ''
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            name: pimatika-cli-x86_64-apple-darwin
+            exe: ''
+
+    steps:
+      # The same short-lived `kionowo-guards` token as CI: litatoli is private.
+      - name: A token that expires in an hour
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v2.1.4
+        with:
+          app-id: ${{ secrets.GUARD_APP_ID }}
+          private-key: ${{ secrets.GUARD_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          path: _PIMATIKA/pimatika
+
+      # litatoli-core is a git dependency on kionowo/litatoli, which is private
+      # until the 23 December 2026 launch: cargo fetches it with git, through
+      # this read-only token. Once the repository is public this is a no-op.
+      - name: Cargo may read litatoli
+        shell: bash
+        env:
+          TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          git config --global url."https://x-access-token:${TOKEN}@github.com/kionowo/litatoli".insteadOf "https://github.com/kionowo/litatoli"
+          echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> "$GITHUB_ENV"
+
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.target }}
+          workspaces: _PIMATIKA/pimatika
+
+      - name: musl toolchain
+        if: endsWith(matrix.target, '-musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Build
+        working-directory: _PIMATIKA/pimatika
+        env:
+          RUSTFLAGS: ${{ endsWith(matrix.target, '-msvc') && '-C target-feature=+crt-static' || '' }}
+        run: cargo build --release --locked -p pimatika-cli --target ${{ matrix.target }}
+
+      # The Getting Started guide, run as written, on every artefact: sign the
+      # permit the guide prints, verify it, then one allow and one deny. A
+      # binary that cannot do that is not a release candidate, and a guide
+      # that drifts from the binary fails here.
+      - name: Smoke-test the artefact
+        working-directory: _PIMATIKA/pimatika
+        run: |
+          set -euo pipefail
+          BIN="$PWD/target/${{ matrix.target }}/release/pimatika-cli${{ matrix.exe }}"
+          PY=$(command -v python3 || command -v python)
+          WORK="$(mktemp -d)"
+          "$PY" - docs/GETTING-STARTED.md "$WORK/permit.draft.yaml" <<'EOF'
+          import re, sys
+          text = open(sys.argv[1], encoding="utf-8").read()
+          block = re.search(r"```yaml\n(.*?)```", text, re.S).group(1)
+          open(sys.argv[2], "w", encoding="utf-8").write(block)
+          EOF
+          cd "$WORK"
+          export LITATOLI_SIGNING_KEY=$("$PY" -c "print('ab'*32)")
+          field() { "$PY" -c "import json,sys; print(json.load(sys.stdin)['$1'])"; }
+          "$BIN" sign-permit --permit permit.draft.yaml --out permit.yaml
+          "$BIN" verify-permit --permit permit.yaml
+          req() { echo "{\"workload_id\":\"my-agent\",\"target\":\"$1\",\"method\":\"GET\",\"payload_kb\":2,\"purpose\":\"fetch reference data\",\"data_class\":\"public\"}"; }
+          allow=$(req https://api.github.com | "$BIN" check --permit permit.yaml --log-file e.jsonl | field event_type)
+          deny=$(req https://pypi.org | "$BIN" check --permit permit.yaml --log-file e.jsonl | field event_type)
+          echo "allow=$allow deny=$deny"
+          [ "$allow" = EGRESS_ALLOWED ] && [ "$deny" = EGRESS_DENIED ]
+          [ "$(wc -l < e.jsonl)" -eq 2 ]
+
+      - name: Package
+        working-directory: _PIMATIKA/pimatika
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/pimatika-cli${{ matrix.exe }}" "dist/${{ matrix.name }}"
+          cd dist
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "${{ matrix.name }}" > "${{ matrix.name }}.sha256"
+          else
+            shasum -a 256 "${{ matrix.name }}" > "${{ matrix.name }}.sha256"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: _PIMATIKA/pimatika/dist/*
+          if-no-files-found: error
+
+  # The Python binding, one wheel per interpreter: 3.11, 3.12 and 3.13, each
+  # installed and exercised by `wheel-smoke` below before it is released.
+  wheels:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - platform: windows-x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - platform: macos-arm64
+            os: macos-15
+            target: aarch64-apple-darwin
+          - platform: macos-x86_64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+    steps:
+      - name: A token that expires in an hour
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v2.1.4
+        with:
+          app-id: ${{ secrets.GUARD_APP_ID }}
+          private-key: ${{ secrets.GUARD_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          path: _PIMATIKA/pimatika
+
+      # litatoli-core is a git dependency on kionowo/litatoli, which is private
+      # until the 23 December 2026 launch: cargo fetches it with git, through
+      # this read-only token. Once the repository is public this is a no-op.
+      - name: Cargo may read litatoli
+        shell: bash
+        env:
+          TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          git config --global url."https://x-access-token:${TOKEN}@github.com/kionowo/litatoli".insteadOf "https://github.com/kionowo/litatoli"
+          echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> "$GITHUB_ENV"
+
+      # Linux builds inside the manylinux container, which carries its own
+      # interpreters. macOS and Windows build natively against these.
+      - id: py311
+        if: runner.os != 'Linux'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - id: py312
+        if: runner.os != 'Linux'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - id: py313
+        if: runner.os != 'Linux'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Build (manylinux)
+        if: runner.os == 'Linux'
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: _PIMATIKA/pimatika/python
+          target: ${{ matrix.target }}
+          manylinux: auto
+          args: --release --locked --out dist -i python3.11 python3.12 python3.13
+          # The container sees neither the runner's git config nor its
+          # environment: the token goes in by name, and git is told there.
+          docker-options: -e LITATOLI_TOKEN -e CARGO_NET_GIT_FETCH_WITH_CLI
+          before-script-linux: |
+            command -v git >/dev/null || yum install -y git
+            git config --global url."https://x-access-token:${LITATOLI_TOKEN}@github.com/kionowo/litatoli".insteadOf "https://github.com/kionowo/litatoli"
+        env:
+          LITATOLI_TOKEN: ${{ steps.token.outputs.token }}
+
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        if: runner.os != 'Linux'
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build (native)
+        if: runner.os != 'Linux'
+        shell: bash
+        working-directory: _PIMATIKA/pimatika/python
+        env:
+          PY311: ${{ steps.py311.outputs.python-path }}
+          PY312: ${{ steps.py312.outputs.python-path }}
+          PY313: ${{ steps.py313.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          "$PY312" -m pip install "maturin>=1.5,<2.0"
+          "$PY312" -m maturin build --release --locked --out dist \
+            --target ${{ matrix.target }} -i "$PY311" "$PY312" "$PY313"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.platform }}
+          path: _PIMATIKA/pimatika/python/dist/*.whl
+          if-no-files-found: error
+
+  # Every wheel, on its own interpreter: install it from the built files only,
+  # then judge with it under a permit the release's own CLI signed — one allow,
+  # one deny, and a request from another workload.
+  wheel-smoke:
+    needs: [build, wheels]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+        platform: [linux-x86_64, windows-x86_64, macos-arm64, macos-x86_64]
+        include:
+          - platform: linux-x86_64
+            os: ubuntu-latest
+            cli: pimatika-cli-x86_64-linux-static
+          - platform: windows-x86_64
+            os: windows-latest
+            cli: pimatika-cli-x86_64-windows.exe
+          - platform: macos-arm64
+            os: macos-15
+            cli: pimatika-cli-aarch64-apple-darwin
+          - platform: macos-x86_64
+            os: macos-15-intel
+            cli: pimatika-cli-x86_64-apple-darwin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels-${{ matrix.platform }}
+          path: wheels
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.cli }}
+          path: cli
+
+      - name: Install the wheel and judge with it
+        run: |
+          set -euo pipefail
+          python -m pip install --no-index --find-links wheels pimatika
+          BIN="$PWD/cli/${{ matrix.cli }}"
+          chmod +x "$BIN"
+          WORK="$(mktemp -d)"
+          python - docs/GETTING-STARTED.md "$WORK/permit.draft.yaml" <<'EOF'
+          import re, sys
+          text = open(sys.argv[1], encoding="utf-8").read()
+          block = re.search(r"```yaml\n(.*?)```", text, re.S).group(1)
+          open(sys.argv[2], "w", encoding="utf-8").write(block)
+          EOF
+          cd "$WORK"
+          export LITATOLI_SIGNING_KEY=$(python -c "print('ab'*32)")
+          "$BIN" sign-permit --permit permit.draft.yaml --out permit.yaml
+          python - <<'EOF'
+          import json, os, sys
+          from pimatika import PimatikaEnforcer
+          assert sys.version_info[:2] == tuple(map(int, "${{ matrix.python }}".split("."))), sys.version
+          enf = PimatikaEnforcer(open("permit.yaml").read(),
+                                 signing_key_hex=os.environ["LITATOLI_SIGNING_KEY"],
+                                 evidence_log_path="e.jsonl")
+          def req(target, workload="my-agent"):
+              return json.dumps({"workload_id": workload, "target": target, "method": "GET",
+                                 "payload_kb": 2, "purpose": "fetch reference data",
+                                 "data_class": "public"})
+          allow = enf.check(req("https://api.github.com"))
+          deny = enf.check(req("https://pypi.org"))
+          other = enf.check(req("https://api.github.com", workload="other-agent"))
+          print(allow.event_type, deny.decision_reason, other.decision_reason)
+          assert allow.allowed and not deny.allowed and not other.allowed
+          assert deny.decision_reason == "TARGET_NOT_IN_USAGE_CONTRACTS"
+          assert other.decision_reason == "PERMIT_SCOPE_MISMATCH"
+          assert sum(1 for _ in open("e.jsonl")) == 3
+          EOF
+
+  # Before anything is built: the tag names a version, that version is the
+  # one Cargo.toml declares, and docs/RELEASE-NOTES-<version>.md exists. A tag
+  # v0.1.1 over a Cargo.toml still at 0.1.0 would ship binaries that call
+  # themselves 0.1.0; a missing notes file would draft the release with
+  # another version's notes. Either fails here, in seconds, and nothing is
+  # drafted.
+  notes:
+    if: ${{ !inputs.build_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      path: ${{ steps.notes.outputs.path }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: The version's own release notes
+        id: notes
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          declared=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          [ "$version" = "$declared" ] || {
+            echo "::error::tag $TAG, but Cargo.toml declares version $declared"; exit 1; }
+          path="docs/RELEASE-NOTES-$version.md"
+          [ -s "$path" ] || {
+            echo "::error::$path is missing or empty: write the release notes for $version before tagging"; exit 1; }
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          echo "notes: $path"
+
+  release:
+    needs: [build, wheel-smoke, notes]
+    if: ${{ !inputs.build_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # pimatika-nazelo, the permit-to-naZelo projection: pure Python, one
+      # wheel. Its install beside nazelo and this release's binding is proven
+      # by nazelo-trust's composition CI, which builds the same wheel.
+      - name: pimatika-nazelo's wheel
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip twine
+          python -m pip wheel --no-deps --wheel-dir artifacts/pimatika-nazelo integrations/nazelo
+          python -m twine check --strict artifacts/pimatika-nazelo/*.whl
+
+      - name: Collect
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          find artifacts -type f -exec cp {} dist/ \;
+          # One combined manifest, so a verifier checks a single file.
+          # The wheels carry no .sha256 of their own; they join the same file.
+          (cd dist && cat *.sha256 > SHA256SUMS && rm -f *.sha256 && sha256sum *.whl >> SHA256SUMS)
+          ls -l dist
+
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          files: dist/*
+          draft: true
+          generate_release_notes: false
+          body_path: ${{ needs.notes.outputs.path }}
