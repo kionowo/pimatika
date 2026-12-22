@@ -1,0 +1,29 @@
+[package]
+name = "pimatika-core"
+description = "Pimatika sync enforcement engine for permit-governed egress"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+authors.workspace = true
+documentation.workspace = true
+readme = "README.md"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+# The parser serde_yaml runs, read event by event to refuse anchors as the
+# grammar sees them. Already in the graph through serde_yaml.
+unsafe-libyaml = "0.2.11"
+blake3 = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+uuid = { workspace = true }
+unicode-normalization = { workspace = true }
+litatoli-core = { workspace = true }
+url = "2"

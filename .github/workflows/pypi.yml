@@ -1,0 +1,49 @@
+name: Release to PyPI
+
+# Publishing the release uploads its Python files to PyPI: the binding's twelve
+# wheels (`pimatika`, CPython 3.11–3.13 on x86_64 Linux, x86_64 Windows and
+# macOS arm64/x86_64) and `pimatika-nazelo`'s wheel. Both PyPI projects trust
+# this workflow, so one upload covers the two.
+#
+# No sdist for the binding: it builds against litatoli-core from a git
+# dependency, which an sdist build on a user's machine would have to fetch. A platform with no
+# wheel gets "no matching distribution" from pip rather than a failed build.
+on:
+  release:
+    types: [published]
+
+# Publishing is not repeatable: a wheel that is half uploaded cannot simply be
+# run again. Two of these must never overlap, and the one already running is
+# never the one to kill, so this QUEUES rather than cancels.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write  # trusted publishing
+      contents: read
+
+    steps:
+      # The files the published release carries — the ones release.yml built
+      # and installed on each interpreter — not a second build nobody ran.
+      - name: The release's Python files, checked against its SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          mkdir dist && cd dist
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY"
+          sha256sum -c SHA256SUMS
+          # The CLI binaries and the checksum file are not Python packages.
+          find . -maxdepth 1 -type f ! -name '*.whl' -delete
+          ls -l
+          test "$(ls pimatika-*-cp3*.whl | wc -l)" -eq 12
+          test "$(ls pimatika_nazelo-*.whl | wc -l)" -eq 1
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1

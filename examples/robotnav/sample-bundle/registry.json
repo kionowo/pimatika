@@ -1,0 +1,20 @@
+{
+  "payload": {
+    "registry_version": "1",
+    "root_pubkey": "28d652e665386e7fcbd8ae1eaf2961dcb42d11ce67b46ae2db5f20a199e239d7",
+    "issued_at": "2026-10-21T12:54:27Z",
+    "keys": [
+      {
+        "pubkey": "684e12ee166700fadb0bb7fa81a153bad0b86c05c75823875d5b1c942f51714a",
+        "role": "permit",
+        "not_before": "2020-01-01T00:00:00Z"
+      },
+      {
+        "pubkey": "733528db22ae16897c3acc682ada9698778dae0666dd707cb35a595a6f276fd5",
+        "role": "evidence",
+        "not_before": "2020-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "signature": "95b573812e7e29d0346c4e8395440c5333d219e3b7626a7c3e49d5ca7c9e58efb0edb6c9b5f23a33565efa1817764a0bdfdec054e38c4d3f2c7681b90bbfdc01"
+}

@@ -1,0 +1,41 @@
+# The signed intent for the demo workload.
+#
+# ONE contract: the inference endpoint. Everything else the workload might
+# reach is, by construction, not declared — which is the point of the demo.
+attestation_proof:
+  muundo_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  evidence_ref: two-layer-demo
+  merkle_root: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  signed_at: 2026-08-01T00:00:00Z
+permit_version: '0.1'
+component_scope:
+  criticality: high
+  environment: test
+  owner: demo
+  trust_tier: 1
+intent_profile:
+  usage_contracts:
+  - allowed_methods:
+    - POST
+    data_class: prompt
+    max_payload_kb: 512
+    name: inference
+    purpose: model_call
+    target: https://api.anthropic.com
+policy_identity:
+  signer_id: two-layer-demo-signer
+  trust_anchor: demo-root
+runtime_capabilities:
+  network_egress:
+    default_policy: DENY
+runtime_identity:
+  runtime_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  runtime_type: python
+  runtime_version: '3.12'
+  sandbox: nazelo
+workload_identity:
+  code_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  config_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  dependency_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  model_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  service_name: two-layer-demo

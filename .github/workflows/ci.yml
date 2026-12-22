@@ -1,0 +1,244 @@
+name: Pimatika CI
+
+# Formatting + check + clippy + test for the pimatika Rust workspace.
+#
+# litatoli-core is a git dependency on kionowo/litatoli (tag v0.1.0), which is
+# private until the launch: cargo fetches it through a token minted from the
+# `kionowo-guards` App. litatoli is also checked out, for the `litatoli`
+# binary the demo tests drive.
+
+# Re-armed on 2026-08-01, after a readable credential was added (the litatoli
+# checkout failed with "Not Found"). The sibling path dependency that also
+# broke it then became a git dependency on 2026-12-18.
+#
+# Paths are scoped so documentation changes do not spend Actions minutes.
+# Minutes: runs on demand - a manual run, [ci] in the commit message, or a pull request labelled ci.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "**/*.rs"
+      - "**/Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/**"
+      # The Python verifier, integrations, demos and their tests run here too.
+      - "**/*.py"
+      - "**/pyproject.toml"
+      - "**/*.sh"
+      - "tests/fixtures/**"
+      - "examples/**/*.yaml"
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+    paths:
+      - "**/*.rs"
+      - "**/Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/**"
+      # The Python verifier, integrations, demos and their tests run here too.
+      - "**/*.py"
+      - "**/pyproject.toml"
+      - "**/*.sh"
+      - "tests/fixtures/**"
+      - "examples/**/*.yaml"
+# One run per ref at a time: a push that supersedes another cancels it instead
+# of paying for both to finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' || github.event_name == 'release' || startsWith(github.ref, 'refs/tags/') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[ci]')) || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci'))
+    name: fmt / check / clippy / test
+    # Not ubuntu-latest: its system python3 is 3.14, and the kernel test's
+    # sandboxed workload runs on the system python3 with the binding built for
+    # 3.12 below; the binding supports 3.11 to 3.13, never 3.14.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # Minted for this job and expired an hour later, from the
+      # `kionowo-guards` App (Contents read-only, installed on the
+      # organisation). Its two secrets are organisation-wide, so a
+      # repository stores nothing.
+      - name: A token that expires in an hour
+        id: token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v2.1.4
+        with:
+          app-id: ${{ secrets.GUARD_APP_ID }}
+          private-key: ${{ secrets.GUARD_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Checkout pimatika
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: _PIMATIKA/pimatika
+
+      # litatoli-core is a git dependency on kionowo/litatoli, which is private
+      # until the 23 December 2026 launch: cargo fetches it with git, through
+      # this read-only token. Once the repository is public this is a no-op.
+      - name: Cargo may read litatoli
+        shell: bash
+        env:
+          TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          git config --global url."https://x-access-token:${TOKEN}@github.com/kionowo/litatoli".insteadOf "https://github.com/kionowo/litatoli"
+          echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> "$GITHUB_ENV"
+
+      # The `litatoli` binary the demo tests drive is built from this checkout.
+      - name: Checkout litatoli (the binary the demo tests drive)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kionowo/litatoli
+          path: _LITATOLI/litatoli
+          token: ${{ steps.token.outputs.token }}
+
+      # The naZelo projection's rule tests import naZelo itself, another
+      # repository of the organisation: without it they skipped.
+      - name: Checkout nazelo (imported by the naZelo projection's tests)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kionowo/nazelo
+          path: _NAZELO/nazelo
+          token: ${{ steps.token.outputs.token }}
+
+      - name: Install Rust toolchain (rustfmt + clippy)
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            _PIMATIKA/pimatika
+            _PIMATIKA/pimatika/python
+            _LITATOLI/litatoli
+
+      - name: Formatting
+        working-directory: _PIMATIKA/pimatika
+        run: cargo fmt --all --check
+
+      - name: Check
+        working-directory: _PIMATIKA/pimatika
+        run: cargo check --workspace
+
+      - name: Clippy
+        working-directory: _PIMATIKA/pimatika
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      # The binding declares >=3.11,<3.14, and the full suite runs on 3.12 —
+      # pinned, not whichever interpreter the runner image carries this year.
+      # The release exercises a wheel on each of 3.11, 3.12 and 3.13.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: The independent verifier's dependencies
+        # `second_verifier_agrees.rs` compares this crate's verdict against an
+        # INDEPENDENT Python verifier, and refuses to pass when that verifier
+        # cannot run — a comparison with one side missing proves nothing. The
+        # test said exactly that and the step failed, which is the test doing
+        # its job; what was missing was this install.
+        # idna: the UTS-46 rules an international contract host is checked
+        # against, as the engine's url crate checks it. Pinned: its Unicode
+        # tables move with each release (3.20 brought Unicode 18), and the
+        # differential test against the engine must not move with them.
+        run: python -m pip install --upgrade pip blake3 cryptography pyyaml "idna==3.18"
+
+      - name: Test
+        working-directory: _PIMATIKA/pimatika
+        run: cargo test --workspace
+
+      # This project is mostly Rust, and its Python was running nowhere: one
+      # test file under integrations/, plus tools/ and examples/, none of it
+      # collected by any job. Code that ships and is never executed by CI is
+      # code whose breakage is discovered by a user.
+      # The sealed-inference and two-layer demos are checked by BOTH verifiers;
+      # with no litatoli binary, 22 of their tests skipped. pimatika-cli is
+      # already in target/ from the Test step.
+      - name: The litatoli verifier the demo tests drive
+        working-directory: _LITATOLI/litatoli
+        run: cargo build --bin litatoli
+
+      # The robotnav demo's detector and frames (~31 MB). fetch_assets.py checks
+      # every file against its pinned SHA-256, including a restored one, so the
+      # cache saves the download and never the check.
+      - name: Cache the robotnav assets
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            _PIMATIKA/pimatika/examples/robotnav/assets
+            _PIMATIKA/pimatika/examples/robotnav/frames
+          key: robotnav-assets-${{ hashFiles('_PIMATIKA/pimatika/examples/robotnav/fetch_assets.py') }}
+
+      - name: The robotnav assets
+        working-directory: _PIMATIKA/pimatika
+        run: python examples/robotnav/fetch_assets.py
+
+      - name: Python tests
+        working-directory: _PIMATIKA/pimatika
+        env:
+          # A test that needs the binding fails here instead of skipping.
+          PIMATIKA_REQUIRE_BINDING: "1"
+        run: |
+          python -m pip install --upgrade pip pytest "maturin>=1.5,<2.0"
+          # The binding is a nested crate, outside the workspace built above, and
+          # nothing installed it: the tests that verify a real signature skipped
+          # in silence, and a stale wheel could not be told from this checkout.
+          # Built from here; the import names a function only this source has.
+          python -m maturin build --manifest-path python/Cargo.toml --out target/wheels
+          python -m pip install --no-index --find-links target/wheels pimatika
+          python -c "from pimatika import resolve_target_host"
+          # The integration tests import `pimatika_nazelo`, which lives in
+          # integrations/nazelo. Running them without installing it stopped the
+          # whole collection on an ImportError, so NONE of the Python tests ran
+          # — a red step that said "1 error during collection" rather than
+          # naming a single failing assertion.
+          python -m pip install -e ../../_NAZELO/nazelo
+          python -m pip install -e integrations/nazelo
+          # The cluster export reuses that package's contract parser.
+          python -m pip install -e integrations/kubernetes
+          # The CARLA capture tests drive the demo script for real, and it
+          # imports numpy and Pillow. They are installed rather than guarded
+          # for: this repository skips a test whose demo dependencies are
+          # absent, and a skip is coverage gone — these ones check that every
+          # actor spawned is removed and that saved pixels are RGB, which is
+          # worth two small wheels.
+          python -m pip install numpy pillow
+          # Same reasoning for the sealed-inference demo: its tests run a real
+          # ONNX model through the whole seal, and skipped without these two.
+          python -m pip install onnx onnxruntime
+          # -rs: a skip names its reason, so a skip that should not happen shows.
+          python -m pytest tests integrations -q -rs
+
+      # The one test the run above skips: the eBPF allow-list stopping the
+      # bypass, which needs root and naZelo's tooling. The same install as
+      # naZelo's netns-integration workflow, with the bpftool tarball pinned.
+      - name: The kernel layer, as root
+        working-directory: _PIMATIKA/pimatika
+        env:
+          PIMATIKA_REQUIRE_KERNEL_LAYER: "1"
+          BPFTOOL_URL: https://github.com/libbpf/bpftool/releases/download/v7.7.0/bpftool-v7.7.0-amd64.tar.gz
+          BPFTOOL_SHA256: 09150596f09356b0ff632dd7f9856e0ea86bf96b269e9bc94278d9a9432a268c
+        run: |
+          sudo apt-get update -qq
+          # bubblewrap: naZelo's TL2 sandbox mounts with it (its error names
+          # `unshare`); ubuntu-24.04 does not ship it.
+          sudo apt-get install -y -qq clang libbpf-dev bubblewrap
+          curl -fsSL -o /tmp/bpftool.tar.gz "$BPFTOOL_URL"
+          echo "$BPFTOOL_SHA256  /tmp/bpftool.tar.gz" | sha256sum -c -
+          sudo tar -xzf /tmp/bpftool.tar.gz -C /usr/local/bin
+          sudo chmod +x /usr/local/bin/bpftool
+          # The sandboxed workload runs on the sandbox's python3, the system's:
+          # the tool cache setup-python installs into is not mounted there.
+          /usr/bin/python3 -c "import sys; assert sys.version_info[:2] == (3, 12), sys.version"
+          sudo apt-get install -y -qq python3-pip
+          sudo /usr/bin/python3 -m pip install -q --break-system-packages --no-deps target/wheels/pimatika-*.whl
+          sudo -E env "PATH=$PATH" python -m pytest tests/test_two_layer_demo.py -q -rs -p no:cacheprovider

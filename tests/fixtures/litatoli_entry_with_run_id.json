@@ -1,0 +1,26 @@
+{
+  "algorithm": "blake3-keyed",
+  "blake3_signature": "e3fe63b804b822c98d88ab87dfa573067590508440b78cbf1755475c902863be",
+  "ed25519_pubkey": "28e8c9f9f0d8239d39cb5270c081945fb3fd8e3549f52fbebec122c1cf14551e",
+  "ed25519_signature": "643afa82138a776f47e9913e7c2f6f28fafd27b2c476c21b88e9b9cd07f937ffd1c810a405903f0c3a9bf727a21695373877c9ea1e5a96e96739942d514a6d0d",
+  "evidence_type": "command_attest",
+  "key_id": "6ef2c1a5b94043cb",
+  "payload": {
+    "blake3_signature": "dd915a98baecdb9fab3293047dc43f0d05d506fe69ba97763ef9d03f59b788cf",
+    "command": "echo hi",
+    "elapsed_ms": 0,
+    "evidence_type": "command_attest",
+    "exit_code": 0,
+    "run_id": "run-abc-123",
+    "stderr": "",
+    "stderr_total_bytes": 0,
+    "stderr_truncated": false,
+    "stdout": "hi",
+    "stdout_total_bytes": 2,
+    "stdout_truncated": false,
+    "verified": true
+  },
+  "run_id": "run-abc-123",
+  "seq": 1,
+  "timestamp": "2026-08-17T21:39:49Z"
+}
