@@ -1,0 +1,72 @@
+name: Publish to crates.io
+
+# Manual only: GitHub binary release tags must never publish immutable crates.io versions.
+#
+# **A publish is permanent.** crates.io never lets a version be replaced,
+# overwritten or deleted; `cargo yank` only stops NEW dependents from selecting
+# it, and the file stays downloadable forever. So this workflow verifies before
+# it uploads, and the dry run is the default way to use it.
+#
+# **A publish makes the source public.** The uploaded `.crate` IS the source
+# tarball. It is not a step to take before the repository is public.
+#
+# **Litatoli goes first.** pimatika-core depends on litatoli-core by version,
+# so nothing here resolves until that version is on crates.io.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'True only validates packages. False publishes permanently to crates.io.'
+        type: boolean
+        default: true
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Resolve the version before any upload (tags and manual runs)
+        run: bash .github/scripts/release-version.sh
+
+      - name: litatoli-core is on crates.io
+        run: |
+          set -euo pipefail
+          want=$(sed -n 's/^litatoli-core = { version = "\([^"]*\)".*/\1/p' Cargo.toml)
+          curl -sf -H "User-Agent: pimatika release (support@pimatika.dev)" \
+            "https://crates.io/api/v1/crates/litatoli-core/$want" >/dev/null \
+            || { echo "litatoli-core $want is not on crates.io yet: publish Litatoli first"; exit 1; }
+
+      # What the licence declares must be what the package carries: BUSL-1.1's
+      # parameters live in LICENSE and in no SPDX identifier.
+      - name: Every package carries its licence and its README
+        run: |
+          set -euo pipefail
+          for crate in pimatika-core pimatika-cli; do
+            files=$(cargo package -p "$crate" --list --allow-dirty)
+            for required in LICENSE LICENSE-APACHE README.md; do
+              echo "$files" | grep -qx "$required" \
+                || { echo "$crate would publish without $required"; exit 1; }
+            done
+          done
+
+      # Both crates as one workspace publish: cargo packages core, verifies the
+      # CLI against THAT package, and on a real run uploads core, waits for the
+      # index to carry it, then uploads the CLI.
+      - name: Package and verify both crates (dry run)
+        if: ${{ github.event.inputs.dry_run == 'true' }}
+        run: cargo publish --workspace --locked --dry-run
+
+      - name: Publish pimatika-core, then pimatika-cli
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: cargo publish --workspace --locked --token "${{ secrets.CARGO_REGISTRY_TOKEN }}"

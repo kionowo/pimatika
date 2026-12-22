@@ -1,0 +1,41 @@
+attestation_proof:
+  evidence_ref: robotnav-demo
+  merkle_root: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  muundo_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  signed_at: 2026-10-21T11:58:13Z
+component_scope:
+  criticality: high
+  environment: test
+  owner: demo
+  trust_tier: 1
+intent_profile:
+  usage_contracts:
+  - allowed_methods:
+    - POST
+    data_class: telemetry
+    max_payload_kb: 64
+    name: inference
+    purpose: fleet_evidence
+    target: https://api.anthropic.com
+permit_version: '0.1'
+policy_identity:
+  permit_digest: blake3:3a67b0c4aad9563d397c17383e8901293f47f1415277b4ac6277709f82e82f6b
+  signature: 54375230fe1aba839e4c013afbeac621b499a69e2129aac5271a79aad76378d0
+  signature_algorithm: blake3-keyed
+  signature_key_id: bd5efa7a54600697
+  signer_id: robotnav-demo-signer
+  trust_anchor: demo-root
+runtime_capabilities:
+  network_egress:
+    default_policy: DENY
+runtime_identity:
+  runtime_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  runtime_type: onnxruntime
+  runtime_version: 1.x
+  sandbox: none
+workload_identity:
+  code_digest: blake3:29a3a7da5ef5883dcd805b0e081e848314c8fc669158b56450d25d08c9848988
+  config_digest: blake3:1d47434a53708171213998c34dd583e34c57c265ce02b9ca22378c9bd4d3c4bd
+  dependency_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  model_digest: blake3:63b914eabc6c9e39f7d19b0bc1f5dcdb42119294e4ebf6c6444f506e2080a53e
+  service_name: robotnav-demo

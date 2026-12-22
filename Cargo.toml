@@ -1,0 +1,39 @@
+[workspace]
+members = ["core", "cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Kionowo <support@pimatika.dev>"]
+rust-version = "1.89"  # what litatoli-core, a dependency, needs
+# BUSL-1.1, converting to Apache-2.0 on 2030-12-23. `BUSL-1.1` IS a registered
+# SPDX identifier — an earlier comment here said Cargo had none. `license` is
+# what crates.io indexes and what a dependency scanner reads; LICENSE carries
+# the parameters the code cannot express.
+license = "BUSL-1.1"
+repository = "https://github.com/kionowo/pimatika"
+homepage = "https://pimatika.dev"
+documentation = "https://docs.pimatika.dev"
+keywords = ["permit","enforcer","egress","governance","ed25519"]
+categories = ["cryptography"]
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0.157"
+serde_yaml = "0.9"
+blake3 = "1"
+thiserror = "1.0"
+tracing = "0.1"
+anyhow = "1.0"
+uuid = { version = "1", features = ["v4", "v7"] }
+unicode-normalization = "0.1"
+clap = { version = "4", features = ["derive"] }
+# A git dependency on the tagged release, so that a clone of this repository
+# builds on its own: the sibling path it used before
+# (`../../_LITATOLI/litatoli/core`) exists only in our development tree.
+# `version` alongside `git`: cargo strips the git source on publish and
+# resolves from crates.io, so this still publishes once litatoli-core does.
+# To build against a litatoli checkout you are editing, override it locally:
+#   cargo build --config 'patch."https://github.com/kionowo/litatoli".litatoli-core.path="<litatoli>/core"'
+litatoli-core = { version = "0.1.0", git = "https://github.com/kionowo/litatoli", tag = "v0.1.0" }

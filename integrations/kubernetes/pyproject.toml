@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=65.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pimatika-kubernetes"
+version = "0.1.0"
+description = "Write a signed permit's egress as a CiliumNetworkPolicy or a Kubernetes NetworkPolicy"
+authors = [{name = "Kionowo", email = "support@pimatika.dev"}]
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "BUSL-1.1" }
+# The contract parser is the naZelo projection's, so a sandbox and a cluster
+# read one manifest the same way. Installing it brings `nazelo` too — a direct
+# dependency of pimatika-nazelo — but nothing here imports it or needs a kernel:
+# a cluster export uses the parser only.
+dependencies = [
+    "pimatika-nazelo>=0.1.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# The binding that refuses an unsigned manifest. Optional only for tests of the
+# export itself; without it `permit_to_policies` raises instead of trusting a file.
+verify = ["pimatika>=0.1.0"]
+
+[tool.uv.sources]
+pimatika-nazelo = { workspace = true }
+pimatika = { workspace = true }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["pimatika_kubernetes*"]

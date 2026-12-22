@@ -1,0 +1,28 @@
+[package]
+name = "pimatika-py"
+version = "0.1.0"
+edition = "2021"
+# BUSL-1.1, like the workspace and the wheel this builds. It said Apache-2.0,
+# which grants far more than the licence the product is sold under, on the
+# one artefact a customer installs (2026-08-23).
+license = "BUSL-1.1"
+description = "Python binding for the pimatika egress enforcer (in-process, no subprocess)"
+repository = "https://github.com/kionowo/pimatika"
+# Built by maturin into the `pimatika` wheels on PyPI; never a crates.io package.
+publish = false
+
+[lib]
+name = "pimatika"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module"] }
+pimatika-core = { path = "../core" }
+# The same git dependency as the workspace's; see ../Cargo.toml.
+litatoli-core = { version = "0.1.0", git = "https://github.com/kionowo/litatoli", tag = "v0.1.0" }
+serde_json = "1.0.157"
+hex = "0.4"
+
+# Nested workspace: keep this maturin crate OUT of the core/cli cargo workspace so
+# a plain `cargo check` on the workspace never needs pyo3 / a Python interpreter.
+[workspace]

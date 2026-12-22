@@ -1,0 +1,45 @@
+# Dependabot — generated for this repo's detected stack.
+# Grouped per ecosystem, monthly. Security updates arrive immediately
+# (exempt from the schedule). No auto-merge (unavailable on private Free).
+version: 2
+
+# The cargo ecosystem is DISABLED here, deliberately.
+#
+# litatoli-core comes from kionowo/litatoli by git, and that repository is
+# private until the launch: Dependabot cannot fetch it, and every run would
+# abort red. Rust dependency bumps are covered by `cargo update` in the
+# development tree. Worth re-enabling once litatoli is public.
+#
+# GitHub Actions updates still run: those it can see.
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "chore(deps)"
+
+  # Disabled — see the note above.
+  # - package-ecosystem: "cargo"
+  # directory: "/"
+  # schedule:
+  # interval: "monthly"
+  # open-pull-requests-limit: 5
+  # labels:
+  # - "dependencies"
+  # - "rust"
+  # commit-message:
+  # prefix: "chore(deps)"
+  # groups:
+  # cargo-minor-patch:
+  # update-types:
+  # - "minor"
+  # - "patch"
+    groups:
+      github-actions:
+        patterns:
+          - '*'

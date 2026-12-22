@@ -1,0 +1,43 @@
+attestation_proof:
+  evidence_ref: robotnav-demo
+  merkle_root: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  muundo_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  signed_at: 2026-10-21T12:54:27Z
+component_scope:
+  criticality: high
+  environment: test
+  owner: demo
+  trust_tier: 1
+intent_profile:
+  usage_contracts:
+  - allowed_methods:
+    - POST
+    data_class: telemetry
+    max_payload_kb: 64
+    name: telemetry
+    purpose: fleet_evidence
+    target: https://telemetry.example.internal
+permit_version: '0.1'
+policy_identity:
+  ed25519_pubkey: 684e12ee166700fadb0bb7fa81a153bad0b86c05c75823875d5b1c942f51714a
+  ed25519_signature: 02619f375898366d9cd65004f3f3d7ba5b82e65c36b163d7cd8607250d35151a413ad886f75e606d3e04697f1333cfe3a0d10f763536f21cf3321f610abe4701
+  permit_digest: blake3:fd93ca55312b2660c796b94eff0505c9497c95127d5f6a0c7f52429c8bb99f29
+  signature: f4cc468a0c67d731c36be803fb0b635b46d91eea4b9ba7e2d2134e49a089833a
+  signature_algorithm: blake3-keyed
+  signature_key_id: 79613fe6c7bc60c1
+  signer_id: robotnav-demo-signer
+  trust_anchor: demo-root
+runtime_capabilities:
+  network_egress:
+    default_policy: DENY
+runtime_identity:
+  runtime_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  runtime_type: onnxruntime
+  runtime_version: 1.x
+  sandbox: none
+workload_identity:
+  code_digest: blake3:1c98d0ccaf04c147320d304ced386ac1c1923fd25a20393c92a40065db5f971e
+  config_digest: blake3:1d47434a53708171213998c34dd583e34c57c265ce02b9ca22378c9bd4d3c4bd
+  dependency_digest: blake3:0000000000000000000000000000000000000000000000000000000000000000
+  model_digest: blake3:63b914eabc6c9e39f7d19b0bc1f5dcdb42119294e4ebf6c6444f506e2080a53e
+  service_name: robotnav-demo
