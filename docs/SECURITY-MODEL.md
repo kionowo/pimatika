@@ -142,4 +142,4 @@ For non-repudiation the permit additionally supports an **Ed25519 dual signature
 
 ## Commercial extensions
 
-`pimatika-core` is the source-available trust boundary described in this document. `pimatika-critical` (premium drift heuristics) and `pimatika-saas` (managed permit signing) extend this boundary — their trust models are documented in their respective private repos.
+`pimatika-core` is the source-available trust boundary described in this document. PimaTika Critical (premium drift heuristics) and the managed permit signing service extend this boundary — their trust models are documented with those offerings.

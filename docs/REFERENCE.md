@@ -80,7 +80,7 @@ At runtime, the host process feeds each candidate outbound action to the
    and is asked before every allow. Its events are sealed beside the decisions.
    The engine ships the seam and no rules; L3 (quarantine a destination) and L4
    (cut the workload off), and thresholds learned from your own traffic, ship
-   in `pimatika-critical`.
+   in PimaTika Critical.
 4. Writes the decision to its `EvidenceWriter`. The CLI and the Python binding
    (with `audit=True`, the default) use the `LitatoliEvidenceWriter`, which
    appends a chain-linked entry to `.pimatika/evidence/pimatika-egress.jsonl` via
@@ -100,7 +100,7 @@ issuing the actual network call.
 | permit load + verify        | Implemented (`WorkloadPermit::load_and_verify`)                            |
 | Egress check             | Implemented (`Enforcer::check`)                                 |
 | Evidence emission        | Implemented (chain-linked via litatoli-core)                    |
-| Drift accumulator        | Implemented (`DriftAccumulator` + `L1`/`L2`; `L3`/`L4` in `pimatika-critical`) |
+| Drift accumulator        | Implemented (`DriftAccumulator` + `L1`/`L2`; `L3`/`L4` in PimaTika Critical) |
 | Signed overlays          | Implemented (`sign_overlay`; reduction-only, valid until the `expires_at` the signer sets) |
 | DNS pinning              | Out of scope v1 (the target is compared as a name, not an address; inside a naZelo sandbox the name is resolved once, at attach) |
 | HTTP redirect handling   | Caller responsibility — Pimatika checks the original target; redirected targets must be re-submitted as fresh `EgressRequest`s |
@@ -419,12 +419,13 @@ the BLAKE3 hasher, and the chain-linked evidence writer.
 
 ## Open-core layout
 
-| Crate / repo | Licence | What it contains |
+| Crate / product | Licence | What it contains |
 |---|---|---|
 | `pimatika-core` (this repo) | BUSL-1.1 (→ Apache-2.0 on 2030-12-23) | `WorkloadPermit`, `Enforcer`, `DriftAccumulator` (L1/L2), `Overlay`, `LitatoliEvidenceWriter` |
 | `pimatika-cli` (this repo) | BUSL-1.1 (→ Apache-2.0 on 2030-12-23) | The command-line tool (`verify-permit`, `verify-permit-ed25519`, `sign-permit`, `check`, `digest-path`, `verify-workload`, `sign-overlay`, `overlay-canonical`, `stamp-permit`, `stamp-overlay`, `bundle-create`, `verify-bundle`) |
-| `pimatika-critical` | Proprietary | L3/L4 drift heuristics, tuned production thresholds, industry permit templates |
-| `pimatika-saas` | Proprietary | Managed permit signing service, multi-tenant trust anchors |
+| PimaTika Critical | Proprietary | L3/L4 drift heuristics, tuned production thresholds, industry permit templates |
+| Managed signing service | Proprietary | Managed permit signing service, multi-tenant trust anchors |
 
 The `pimatika-core` surface is source-available, and pre-1.0: its API may still
-change before 1.0. `pimatika-critical` and `pimatika-saas` are private.
+change before 1.0. PimaTika Critical and the managed signing service are
+proprietary.

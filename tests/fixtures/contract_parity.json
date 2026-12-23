@@ -1,5 +1,5 @@
 {
- "about": "One list of usage-contract targets, read by three implementations that must agree: the Rust contract (pimatika-core: WorkloadPermit::sign_yaml/load_and_verify and target::resolve \u2014 the authority), the SaaS signer's pre-flight (pimatika-saas: validate_permit_contract), and the kernel translation (integrations/nazelo: contracts_to_targets). `accept` is the Rust verdict; `port` the port it resolves to; `transport` what the protocol runs over; `nazelo` is compile, unsupported (valid contract, no faithful kernel rule) or reject.",
+ "about": "One list of usage-contract targets, read by three implementations that must agree: the Rust contract (pimatika-core: WorkloadPermit::sign_yaml/load_and_verify and target::resolve \u2014 the authority), the managed signer's pre-flight (validate_permit_contract), and the kernel translation (integrations/nazelo: contracts_to_targets). `accept` is the Rust verdict; `port` the port it resolves to; `transport` what the protocol runs over; `nazelo` is compile, unsupported (valid contract, no faithful kernel rule) or reject.",
  "cases": [
   {
    "name": "https-default",

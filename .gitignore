@@ -53,6 +53,5 @@ site/
 /.claude/skills/graft/
 
 # Python packaging output. `pip install ./integrations/<name>` leaves a
-# build/ beside the package; it is never source, and an untracked one made
-# scripts/deploy.sh refuse to ship pimatika-saas (2026-12-08).
+# build/ beside the package; it is never source.
 build/

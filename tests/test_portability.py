@@ -61,8 +61,8 @@ _TEXT_METHODS = {"read_text", "write_text"}
 def _python_files():
     """The Python this repository TRACKS.
 
-    `git ls-files` rather than a directory walk: this workspace keeps sibling
-    repositories inside one another's trees, so a walk from the root of one of
+    `git ls-files` rather than a directory walk: a development tree may keep
+    sibling repositories inside one another's trees, so a walk from the root of one of
     them reaches code that belongs to the others — and a guard that reports a
     defect in a repository it does not own is a guard people learn to ignore.
     It also skips untracked scratch files, which are nobody's contract.

@@ -348,7 +348,7 @@ impl ProposalEmitter for NoopProposalEmitter {
 /// In-process egress enforcer. Judges every outbound action against the loaded permit.
 ///
 /// The drift accumulator (`DriftAccumulator`) is wired in via `with_drift` / `with_drift_and_proposals`.
-/// Premium drift heuristics (L3/L4 JaqLevels, tuned thresholds) are provided by `pimatika-critical`
+/// Premium drift heuristics (L3/L4 JaqLevels, tuned thresholds) are provided by PimaTika Critical
 /// and injected at construction time — this struct is agnostic to the source.
 pub struct Enforcer {
     permit: WorkloadPermit,
@@ -1175,7 +1175,7 @@ attestation_proof:
     fn run_id_is_copied_from_request_to_decision() {
         // The run's correlation id must survive onto EVERY decision — allow and
         // deny — so a run is traceable across naZelo, PimaTika and Litatoli by one
-        // key (ADR-0005, nazelo-critical).
+        // key (ADR-0005).
         let key = test_key();
 
         let (_y, permit) = build_signed_permit(&key);

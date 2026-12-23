@@ -313,8 +313,8 @@ escalation does not go silent. Levels:
 |---|---|---|---|
 | L1 | request rate or volume above the reference | a proposal is emitted — nothing is blocked | `pimatika-core` |
 | L2 | volume or request size above twice the reference | a proposal is emitted — nothing is blocked | `pimatika-core` |
-| L3 | policy-defined | the destination is quarantined: refused with `CONTAINED` for a set time | `pimatika-critical` (premium), through the containment seam |
-| L4 | policy-defined | the workload is cut off: every egress refused with `CONTAINED` until released | `pimatika-critical` (premium), through the containment seam |
+| L3 | policy-defined | the destination is quarantined: refused with `CONTAINED` for a set time | PimaTika Critical (premium), through the containment seam |
+| L4 | policy-defined | the workload is cut off: every egress refused with `CONTAINED` until released | PimaTika Critical (premium), through the containment seam |
 
 `pimatika-core` detects and proposes; it never reduces logging, throughput or
 destinations by itself. What restricts traffic is a signed overlay someone
@@ -348,7 +348,7 @@ allow whether the destination or the workload has been contained since. What
 it decides is sealed in the same evidence chain, as its own record, and a
 request it refuses is an `EGRESS_DENIED` with reason `CONTAINED`. The engine
 ships the seam and no rules: with no containment installed, nothing is ever
-contained. The L3/L4 rules are `pimatika-critical`'s.
+contained. The L3/L4 rules ship in PimaTika Critical.
 
 ## Evidence (Litatoli integration)
 
@@ -385,17 +385,17 @@ independent second implementation.
 
 ## Open-core layout
 
-| Crate / repo | Licence | What it contains |
+| Crate / product | Licence | What it contains |
 |---|---|---|
 | `pimatika-core` (this repo) | BUSL-1.1 (→ Apache-2.0 on 2030-12-23) | `WorkloadPermit`, `Enforcer`, `DriftAccumulator` (L1/L2), `Overlay`, `LitatoliEvidenceWriter` |
 | `pimatika-cli` (this repo) | BUSL-1.1 (→ Apache-2.0 on 2030-12-23) | The command-line tool (`verify-permit`, `verify-permit-ed25519`, `sign-permit`, `check`, `digest-path`, `verify-workload`, `sign-overlay`, `overlay-canonical`, `stamp-permit`, `stamp-overlay`, `bundle-create`, `verify-bundle`) |
-| `pimatika-critical` | Proprietary | L3/L4 drift heuristics, tuned production thresholds, industry permit templates |
-| `pimatika-saas` | Proprietary | Managed permit signing service, multi-tenant trust anchors |
+| PimaTika Critical | Proprietary | L3/L4 drift heuristics, tuned production thresholds, industry permit templates |
+| Managed signing service | Proprietary | Managed permit signing service, multi-tenant trust anchors |
 
 Each tier extends the trust boundary documented in this repo's
 `SECURITY-MODEL.md`. The `pimatika-core` surface is source-available (BUSL-1.1,
-not open source) and pre-1.0; `pimatika-critical` and `pimatika-saas` are
-private.
+not open source) and pre-1.0; PimaTika Critical and the managed signing
+service are proprietary.
 
 ## What is out of scope, and where enforcement lives
 

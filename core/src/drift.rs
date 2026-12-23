@@ -27,7 +27,7 @@ pub const BUCKET_DURATION_SECS: u64 = 60;
 pub const BUCKET_HISTORY: usize = 6;
 
 // NOTE: pimatika-core exposes L1 and L2 only. L3 and L4 escalation thresholds
-// live in pimatika-critical (private).
+// live in PimaTika Critical (proprietary).
 // Do NOT add L3/L4 here; they are the commercial differentiator.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "UPPERCASE")]
@@ -173,7 +173,7 @@ impl TargetState {
 }
 
 // pimatika-core exposes DriftAccumulator with L1/L2 detection.
-// L3/L4 escalation and tuned production thresholds live in pimatika-critical.
+// L3/L4 escalation and tuned production thresholds live in PimaTika Critical.
 pub struct DriftAccumulator {
     inner: Mutex<HashMap<String, TargetState>>,
 }
@@ -227,7 +227,7 @@ impl DriftAccumulator {
         // threshold). It is evaluated on every check, even once prior-window
         // history exists — otherwise sustained exfiltration silently becomes the
         // recent baseline and the relative check stops firing, so downstream
-        // escalation (pimatika-critical L4) goes dark for as long as the abuse holds
+        // escalation (PimaTika Critical's L4) goes dark for as long as the abuse holds
         // steady. The static-floor snapshot uses extrapolated-per-minute so a
         // partial current window still trips an egregious absolute breach.
         let static_snapshot = MetricsSnapshot {
@@ -441,7 +441,7 @@ mod tests {
     /// static floor (so the recent-window baseline is itself hot) must KEEP
     /// producing a proposal. This is the case that previously went dark —
     /// once the abuse became the recent baseline the relative check stopped
-    /// firing and pimatika-critical L4 fell silent. The absolute floor now trips
+    /// firing and PimaTika Critical's L4 fell silent. The absolute floor now trips
     /// on every check regardless of the drifted-up baseline.
     #[test]
     fn drift_sustained_over_floor_keeps_signalling() {
@@ -480,7 +480,7 @@ mod tests {
             "sustained traffic over the absolute floor must keep signalling even \
              once it becomes the recent baseline",
         );
-        // The observed rate carried to pimatika-critical is the real (hot) rate so
+        // The observed rate carried to PimaTika Critical is the real (hot) rate so
         // its 5x-over-configured-baseline L4 math still works.
         assert!(sig.observed.rate_per_min >= 100.0);
     }

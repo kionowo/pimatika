@@ -42,7 +42,7 @@ detect on its own), publish each checkpoint head to a **witness** and check it:
 
 ```bash
 # producer: after the checkpoint, publish the head (file, self-hosted HTTP, or
-# managed litatoli-saas — your choice of whom to trust for freshness)
+# the managed service — your choice of whom to trust for freshness)
 WITNESS=file:/shared/witness.log ./run.sh --no-serve   # run.sh submits the head
 # auditor: reject rollback by comparing against the witnessed latest head.
 # The head is that run's, so verify that run's bundle (run/bundle, or

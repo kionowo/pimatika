@@ -1,10 +1,10 @@
 //! Pimatika core library — in-process governance enforcement for AI agents.
 //!
 //! Source-available under BSL 1.1 (converts to Apache-2.0 on the Change Date;
-//! see LICENSE). Premium drift heuristics (`pimatika-critical`) and the managed permit
-//! signing service (`pimatika-saas`) are private.
+//! see LICENSE). Premium drift heuristics (PimaTika Critical) and the managed permit
+//! signing service are proprietary and not part of this crate.
 
-// NOTE: pimatika-critical (private) extends this surface with CriticalJaqLevel (L3/L4),
+// NOTE: PimaTika Critical (proprietary) extends this surface with CriticalJaqLevel (L3/L4),
 // PRO_DEFAULT_BASELINE, and industry permit templates. It depends on this crate.
 pub mod bundle;
 pub mod canon;

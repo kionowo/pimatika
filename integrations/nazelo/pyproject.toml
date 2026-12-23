@@ -32,10 +32,8 @@ nazelo = []
 verify = []
 
 # No [tool.uv.sources] here. `nazelo = { workspace = true }` made the package
-# uninstallable from source anywhere but inside the workspace: uv refused with
+# uninstallable from source outside a uv workspace: uv refused with
 # "references a workspace in tool.uv.sources, but is not a workspace member".
-# The workspace root declares both as workspace sources for every member, so
-# the workspace still resolves them locally.
 
 [tool.setuptools.packages.find]
 where = ["src"]

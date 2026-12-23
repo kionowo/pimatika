@@ -162,9 +162,9 @@ fn an_oversized_payload_is_caught_on_the_very_first_request() {
 
 #[test]
 fn this_crate_escalates_no_further_than_l2() {
-    // L3 and L4 live in pimatika-critical. The comment in drift.rs says "Do NOT add
+    // L3 and L4 live in PimaTika Critical. The comment in drift.rs says "Do NOT add
     // L3/L4 here; they are the commercial differentiator" — which is a rule
-    // about a private repository's boundary, enforced until now by nothing but
+    // about the proprietary edition's boundary, enforced until now by nothing but
     // that comment.
     //
     // Adding a variant makes this fail to compile, which is the point: the

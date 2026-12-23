@@ -9,7 +9,7 @@
 //! The engine ships the question and no answer: with no containment installed,
 //! nothing is ever contained. The rules that decide when a proposal is grave
 //! enough to quarantine a destination or cut a workload off are a policy, and
-//! `pimatika-critical` is one.
+//! PimaTika Critical ships one.
 //!
 //! Whatever a containment decides is recorded by the enforcer, in the same
 //! evidence chain as the decisions it changes: a `ContainmentEvent` returned by

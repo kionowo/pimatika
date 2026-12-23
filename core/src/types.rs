@@ -117,7 +117,7 @@ pub struct EgressRequest {
     pub request_id: Option<String>,
     /// Correlation id for the whole run — the SAME id naZelo stamps into its
     /// evidence, so a run is traceable across naZelo, PimaTika and Litatoli by one
-    /// key (ADR-0005, nazelo-critical). Supplied by the caller for a correlated
+    /// key (ADR-0005). Supplied by the caller for a correlated
     /// run; absent otherwise.
     #[serde(default)]
     pub run_id: Option<String>,

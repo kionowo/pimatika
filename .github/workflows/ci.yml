@@ -2,15 +2,11 @@ name: Pimatika CI
 
 # Formatting + check + clippy + test for the pimatika Rust workspace.
 #
-# litatoli-core is a git dependency on kionowo/litatoli (tag v0.1.0), which is
-# private until the launch: cargo fetches it through a token minted from the
-# `kionowo-guards` App. litatoli is also checked out, for the `litatoli`
+# litatoli-core is a git dependency on kionowo/litatoli (tag v0.1.0): cargo
+# fetches it through a short-lived token minted from the organisation's
+# read-only GitHub App. litatoli is also checked out, for the `litatoli`
 # binary the demo tests drive.
 
-# Re-armed on 2026-08-01, after a readable credential was added (the litatoli
-# checkout failed with "Not Found"). The sibling path dependency that also
-# broke it then became a git dependency on 2026-12-18.
-#
 # Paths are scoped so documentation changes do not spend Actions minutes.
 # Minutes: runs on demand - a manual run, [ci] in the commit message, or a pull request labelled ci.
 on:
@@ -64,7 +60,7 @@ jobs:
     timeout-minutes: 30
     steps:
       # Minted for this job and expired an hour later, from the
-      # `kionowo-guards` App (Contents read-only, installed on the
+      # organisation's GitHub App (Contents read-only, installed on the
       # organisation). Its two secrets are organisation-wide, so a
       # repository stores nothing.
       - name: A token that expires in an hour

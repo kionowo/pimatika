@@ -363,8 +363,8 @@ fn this_writer_declares_itself_audit_grade() {
 
 #[test]
 fn the_run_id_is_sealed_into_the_chain_payload() {
-    // The join key across naZelo, PimaTika and the Litatoli chain (ADR-0005,
-    // nazelo-critical). An auditor asks "everything for this run"; the run_id must
+    // The join key across naZelo, PimaTika and the Litatoli chain (ADR-0005).
+    // An auditor asks "everything for this run"; the run_id must
     // be readable in the SEALED entry, not merely live in the enforcer's memory.
     // It rides in the payload (the whole decision is serialised), so it is
     // queryable without a dedicated chain-level field.

@@ -91,5 +91,5 @@ Everything published, as a site: <https://docs.pimatika.dev>
 
 `pimatika-core` and `pimatika-cli` are released under the Business Source
 License 1.1 (see [LICENSE](LICENSE)). Premium drift heuristics and industry permit
-templates ship in `pimatika-critical`; the managed permit signing service is
-`pimatika-saas`. Both are proprietary.
+templates ship in PimaTika Critical, and the managed permit signing service is
+a hosted offering. Both are proprietary.
