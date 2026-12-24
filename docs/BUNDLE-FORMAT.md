@@ -4,7 +4,7 @@ A **bundle** is the portable, auditor-facing artifact: one directory that a
 third party verifies **offline**, pinning only a root public key, with **no
 shared secret** and no dependency on the tooling that produced it. The chain
 and registry semantics inside are specified in Litatoli's
-[`docs/FORMAT.md`](https://github.com/kionowo/litatoli/blob/v0.1.0/docs/FORMAT.md); this
+[`docs/FORMAT.md`](https://github.com/kionowo/litatoli/blob/v0.1.1/docs/FORMAT.md); this
 document adds the bundle layout, the permit canonicalization, and the
 cross-anchoring rules.
 
@@ -77,10 +77,12 @@ Starting from the YAML text:
    `010` are strings, not bool/int) — an independent verifier must match this.
 5. Serialize as compact JSON (sorted keys, `,`/`:` separators, UTF-8). Numbers
    render exactly as Rust `serde_json` (see Litatoli's `FORMAT.md` §2); a
-   numeric literal that overflows f64 falls back to a **string** (as serde_yaml
-   does), integers outside [i64::MIN, u64::MAX] are **rejected**, and a **literal
+   numeric literal that overflows f64 falls back to a **string** (the rule of
+   serde_yaml 0.9, which the engine keeps), integers outside [i64::MIN, u64::MAX] are **rejected**, and a **literal
    tab outside quotes is forbidden** (use spaces — a strict YAML scanner rejects
-   it). Duplicate fields in the typed structs (manifest, registry, evidence
+   it). Since 0.1.1 the engine also refuses two keys that are one key once
+   written as JSON (`1` and `"1"`), a raw U+0085/U+2028/U+2029 (line breaks to
+   a YAML 1.1 reader only) and a BOM inside the document. Duplicate fields in the typed structs (manifest, registry, evidence
    entry top level) are rejected; the registry's canonical bytes come from its
    *schema* (null Options and unknown fields dropped).
 

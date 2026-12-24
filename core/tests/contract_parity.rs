@@ -30,7 +30,7 @@ fn permit_with(contract: serde_json::Value) -> String {
         "attestation_proof": {"muundo_digest": "blake3:muundo", "merkle_root": "blake3:root",
                               "evidence_ref": "parity", "signed_at": "2026-10-14T00:00:00Z"},
     });
-    serde_yaml::to_string(&doc).unwrap()
+    pimatika_core::canon::to_yaml_string(&doc)
 }
 
 #[test]

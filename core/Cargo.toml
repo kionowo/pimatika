@@ -15,10 +15,7 @@ readme = "README.md"
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
-serde_yaml = { workspace = true }
-# The parser serde_yaml runs, read event by event to refuse anchors as the
-# grammar sees them. Already in the graph through serde_yaml.
-unsafe-libyaml = "0.2.11"
+saphyr-parser = { workspace = true }
 blake3 = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }

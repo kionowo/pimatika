@@ -85,7 +85,8 @@ attestation_proof:
   signed_at: "2026-01-01T00:00:00Z"
 "#
     );
-    serde_yaml::from_str(&yaml).expect("permit fixture")
+    let value = pimatika_core::canon::yaml_to_json(&yaml).expect("permit fixture");
+    serde_json::from_value(value).expect("permit fixture")
 }
 
 fn says_no_signature(err: &PimatikaError) -> bool {

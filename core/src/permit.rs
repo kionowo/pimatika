@@ -761,8 +761,7 @@ impl WorkloadPermit {
 
         // 2. Canonicalize (zeroes signature/permit_digest/ed25519_signature) and
         //    produce every signature over the same canonical bytes.
-        let draft = serde_yaml::to_string(&value)
-            .map_err(|e| PimatikaError::PermitLoad(format!("serialize: {e}")))?;
+        let draft = canon::to_yaml_string(&value);
         let canonical = canon::canonicalize_for_signing(&draft)?;
         let digest = format!("blake3:{}", blake3::hash(&canonical).to_hex());
         let mac_signature = signing_key.sign(&canonical);
@@ -791,8 +790,7 @@ impl WorkloadPermit {
             }
         }
 
-        let signed = serde_yaml::to_string(&value)
-            .map_err(|e| PimatikaError::PermitLoad(format!("serialize: {e}")))?;
+        let signed = canon::to_yaml_string(&value);
 
         // 4. Self-check through the real verification path — a document this
         //    function returns must always load.

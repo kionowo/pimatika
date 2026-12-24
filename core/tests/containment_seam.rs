@@ -37,7 +37,7 @@ fn signed_permit() -> WorkloadPermit {
     });
     let key = SigningKey::from_bytes([0x3c; 32]);
     let yaml =
-        WorkloadPermit::sign_yaml(&serde_yaml::to_string(&doc).unwrap(), &key, None).unwrap();
+        WorkloadPermit::sign_yaml(&pimatika_core::canon::to_yaml_string(&doc), &key, None).unwrap();
     WorkloadPermit::load_and_verify(&yaml, &key).unwrap()
 }
 

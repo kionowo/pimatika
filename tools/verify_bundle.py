@@ -260,8 +260,8 @@ def _construct_float(loader, node):
 
 
 def _construct_mapping(loader, node, deep=False):
-    # PyYAML keeps the last of two equal keys; serde_yaml, which the engine
-    # parses with, refuses them. A permit with one is refused by both.
+    # PyYAML keeps the last of two equal keys; the engine refuses them (as
+    # serde_yaml, its parser until 0.1.0, did). A permit with one is refused by both.
     loader.flatten_mapping(node)
     seen = set()
     for key_node, _ in node.value:
@@ -287,7 +287,7 @@ def yaml_load(text: str):
 
 def reject_anchors(text: str) -> None:
     """Refuse YAML anchors and aliases as the parser sees them (mirrors
-    canon::reject_anchors, which reads libyaml's event stream). Comments are
+    the engine's canon, which reads its parser's event stream). Comments are
     left to the parser too: removing `# …` from the text stripped it from
     INSIDE literal and folded scalars, where it is content."""
     for event in yaml.parse(text, Loader=_Yaml12):
