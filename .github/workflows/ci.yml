@@ -2,7 +2,7 @@ name: Pimatika CI
 
 # Formatting + check + clippy + test for the pimatika Rust workspace.
 #
-# litatoli-core is a git dependency on kionowo/litatoli (tag v0.1.0): cargo
+# litatoli-core is a git dependency on kionowo/litatoli (tag v0.1.1): cargo
 # fetches it through a short-lived token minted from the organisation's
 # read-only GitHub App. litatoli is also checked out, for the `litatoli`
 # binary the demo tests drive.

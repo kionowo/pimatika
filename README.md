@@ -82,7 +82,7 @@ allow and a deny — is in [Getting Started](docs/GETTING-STARTED.md).
 - **[naZelo integration](integrations/nazelo/README.md)** — compile a permit into
   a kernel egress allow-list.
 - **[Kubernetes integration](integrations/kubernetes/README.md)** — write a permit
-  as a `CiliumNetworkPolicy` or a `NetworkPolicy`. Not on PyPI in 0.1.0: it
+  as a `CiliumNetworkPolicy` or a `NetworkPolicy`. Not on PyPI: it
   installs from a checkout.
 
 Everything published, as a site: <https://docs.pimatika.dev>

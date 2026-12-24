@@ -23,7 +23,7 @@ from pimatika_kubernetes.export import (
     translation_to_policies,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "DEFAULT_DNS_SELECTOR",
     "Export",

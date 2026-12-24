@@ -23,8 +23,8 @@ it:
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-# macOS: grep 'pimatika-0.1.0-cp312-cp312-macosx_11_0_arm64.whl' SHA256SUMS | shasum -a 256 -c -
-python -m pip install ./pimatika-0.1.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+# macOS: grep 'pimatika-0.1.1-cp312-cp312-macosx_11_0_arm64.whl' SHA256SUMS | shasum -a 256 -c -
+python -m pip install ./pimatika-0.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 python -c "import pimatika"
 ```
 

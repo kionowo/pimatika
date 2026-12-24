@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pimatika-nazelo"
-version = "0.1.0"
+version = "0.1.1"
 description = "Compile a signed permit's usage contracts into a naZelo eBPF egress allow-list"
 authors = [{name = "Kionowo", email = "support@pimatika.dev"}]
 readme = "README.md"

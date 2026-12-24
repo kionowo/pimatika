@@ -34,7 +34,7 @@ from pimatika_nazelo.translate import (
     translation_to_nazelo_rules,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "EgressTarget",
     "Residue",

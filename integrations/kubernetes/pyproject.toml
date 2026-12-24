@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pimatika-kubernetes"
-version = "0.1.0"
+version = "0.1.1"
 description = "Write a signed permit's egress as a CiliumNetworkPolicy or a Kubernetes NetworkPolicy"
 authors = [{name = "Kionowo", email = "support@pimatika.dev"}]
 readme = "README.md"

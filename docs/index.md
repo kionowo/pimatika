@@ -49,7 +49,7 @@ These ship beside the code they bind, so they stay honest about it:
   it with `python -m pimatika_nazelo.sandbox`
 - **[Kubernetes integration](https://github.com/kionowo/pimatika/blob/main/integrations/kubernetes/README.md)**
   — write a permit as the `CiliumNetworkPolicy` a cluster's network plugin
-  enforces. Not on PyPI in 0.1.0: it installs from a checkout
+  enforces. Not on PyPI: it installs from a checkout
 
 ## Working on Pimatika itself
 

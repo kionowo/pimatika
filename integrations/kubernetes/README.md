@@ -102,7 +102,7 @@ by this repository's tests.
 
 ## Install
 
-**Not on PyPI in 0.1.0**, and not attached to the release: install it from a
+**Not on PyPI**, and not attached to the release: install it from a
 checkout of this repository, on CPython 3.12, after `pimatika-nazelo` (which
 brings the `pimatika` binding that `[verify]` names):
 

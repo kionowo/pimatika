@@ -118,7 +118,7 @@ Python binding is `pip install pimatika` (CPython 3.11, 3.12 or 3.13; see its
 
 Building from source needs Rust 1.89 or later. `litatoli-core`, the evidence
 engine, is a git dependency on [Litatoli](https://github.com/kionowo/litatoli)
-at tag `v0.1.0`, which cargo fetches, so a clone of this repository builds on
+at tag `v0.1.1`, which cargo fetches, so a clone of this repository builds on
 its own. From this repository:
 
 ```bash

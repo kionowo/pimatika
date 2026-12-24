@@ -3,7 +3,7 @@ members = ["core", "cli"]
 resolver = "2"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 authors = ["Kionowo <support@pimatika.dev>"]
 rust-version = "1.89"  # what litatoli-core, a dependency, needs
@@ -21,7 +21,10 @@ categories = ["cryptography"]
 [workspace.dependencies]
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0.157"
-serde_yaml = "0.9"
+# The YAML parser: pure Rust, no C port (serde_yaml and its unsafe-libyaml
+# were unmaintained). canon.rs resolves scalars itself, by the rules
+# serde_yaml 0.9 applied, so a signature covers what it covered before.
+saphyr-parser = "0.4.1"
 blake3 = "1"
 thiserror = "1.0"
 tracing = "0.1"
@@ -36,4 +39,4 @@ clap = { version = "4", features = ["derive"] }
 # resolves from crates.io, so this still publishes once litatoli-core does.
 # To build against a litatoli checkout you are editing, override it locally:
 #   cargo build --config 'patch."https://github.com/kionowo/litatoli".litatoli-core.path="<litatoli>/core"'
-litatoli-core = { version = "0.1.0", git = "https://github.com/kionowo/litatoli", tag = "v0.1.0" }
+litatoli-core = { version = "0.1.1", git = "https://github.com/kionowo/litatoli", tag = "v0.1.1" }

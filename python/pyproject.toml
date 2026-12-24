@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pimatika"
-version = "0.1.0"
+version = "0.1.1"
 description = "In-process Python binding for the pimatika egress enforcer (Rust)"
 authors = [{name = "Kionowo", email = "support@pimatika.dev"}]
 readme = "README.md"
