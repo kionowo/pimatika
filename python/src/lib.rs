@@ -54,12 +54,12 @@ impl EgressDecision {
     /// a bug in a Python REPL and is not what a doctest or a log grep expects.
     fn __repr__(&self, py: Python<'_>) -> PyResult<String> {
         let repr =
-            |v: PyObject| -> PyResult<String> { Ok(v.bind(py).repr()?.to_cow()?.into_owned()) };
+            |v: Bound<'_, PyAny>| -> PyResult<String> { Ok(v.repr()?.to_cow()?.into_owned()) };
         Ok(format!(
             "EgressDecision(allowed={}, event_type={}, decision_reason={})",
             if self.allowed { "True" } else { "False" },
-            repr(self.event_type.to_object(py))?,
-            repr(self.decision_reason.to_object(py))?,
+            repr(self.event_type.as_str().into_pyobject(py)?.into_any())?,
+            repr(self.decision_reason.as_deref().into_pyobject(py)?)?,
         ))
     }
 
