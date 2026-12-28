@@ -1,6 +1,6 @@
 [package]
 name = "pimatika-py"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 # BUSL-1.1, like the workspace and the wheel this builds. It said Apache-2.0,
 # which grants far more than the licence the product is sold under, on the

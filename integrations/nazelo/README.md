@@ -180,7 +180,7 @@ inherent to joining a namespace, not a packaging gap.
 pip install pimatika-nazelo
 ```
 
-It needs CPython 3.12 (`requires-python = ">=3.12,<3.13"`): pip on another
+It needs CPython 3.12–3.14 (`requires-python = ">=3.12,<3.15"`): pip on another
 version refuses it. It brings `pimatika` (the binding that verifies the permit;
 without it every permit is refused) and `nazelo` (what the permit is projected
 onto). The `[nazelo,verify]` extras still resolve, and add nothing. Running a

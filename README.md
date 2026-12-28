@@ -42,7 +42,7 @@ brew install kionowo/pimatika/pimatika
 ```
 
 The [Python binding](python/README.md), for judging in-process, is published
-on PyPI with each release, for CPython 3.11, 3.12 and 3.13:
+on PyPI with each release, for CPython 3.11, 3.12, 3.13 and 3.14:
 
 ```bash
 pip install pimatika

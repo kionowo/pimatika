@@ -34,7 +34,7 @@ from pimatika_nazelo.translate import (
     translation_to_nazelo_rules,
 )
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __all__ = [
     "EgressTarget",
     "Residue",
@@ -68,7 +68,7 @@ def _verify(permit_yaml: str, signing_key_hex: str | None) -> None:
         raise PermitNotVerified(
             "the `pimatika` binding is not installed, so this permit cannot be "
             "verified. Refusing to derive a kernel allow-list from an unverified "
-            "manifest: `pip install pimatika` (CPython 3.12), or "
+            "manifest: `pip install pimatika` (CPython 3.12–3.14), or "
             "pass verify=False if you are testing the translation itself."
         ) from exc
 

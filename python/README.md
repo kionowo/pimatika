@@ -10,12 +10,12 @@ egress in-process — no subprocess per call, no re-implementation of the enforc
 pip install pimatika
 ```
 
-There are wheels for CPython 3.11, 3.12 and 3.13 on x86_64 Linux (manylinux,
+There are wheels for CPython 3.11–3.14 on x86_64 Linux (manylinux,
 glibc 2.17 or later), x86_64 Windows, and macOS on Apple Silicon and Intel, and
 no source distribution: on any other platform or interpreter pip finds no
 matching distribution.
 
-The same twelve wheels are attached to each
+The same sixteen wheels are attached to each
 [release](https://github.com/kionowo/pimatika/releases/latest) and listed in its
 `SHA256SUMS`. To install one from there, download the file whose name matches
 your interpreter (`cp312` for Python 3.12) and platform, check it, and install
@@ -23,8 +23,8 @@ it:
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-# macOS: grep 'pimatika-0.1.1-cp312-cp312-macosx_11_0_arm64.whl' SHA256SUMS | shasum -a 256 -c -
-python -m pip install ./pimatika-0.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+# macOS: grep 'pimatika-0.1.2-cp312-cp312-macosx_11_0_arm64.whl' SHA256SUMS | shasum -a 256 -c -
+python -m pip install ./pimatika-0.1.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 python -c "import pimatika"
 ```
 

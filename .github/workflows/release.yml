@@ -154,7 +154,7 @@ jobs:
           path: _PIMATIKA/pimatika/dist/*
           if-no-files-found: error
 
-  # The Python binding, one wheel per interpreter: 3.11, 3.12 and 3.13, each
+  # The Python binding, one wheel per interpreter: 3.11, 3.12, 3.13 and 3.14, each
   # installed and exercised by `wheel-smoke` below before it is released.
   wheels:
     runs-on: ${{ matrix.os }}
@@ -218,6 +218,12 @@ jobs:
         with:
           python-version: "3.13"
 
+      - id: py314
+        if: runner.os != 'Linux'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
       - name: Build (manylinux)
         if: runner.os == 'Linux'
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -225,7 +231,7 @@ jobs:
           working-directory: _PIMATIKA/pimatika/python
           target: ${{ matrix.target }}
           manylinux: auto
-          args: --release --locked --out dist -i python3.11 python3.12 python3.13
+          args: --release --locked --out dist -i python3.11 python3.12 python3.13 python3.14
           # The container sees neither the runner's git config nor its
           # environment: the token goes in by name, and git is told there.
           docker-options: -e LITATOLI_TOKEN -e CARGO_NET_GIT_FETCH_WITH_CLI
@@ -248,11 +254,12 @@ jobs:
           PY311: ${{ steps.py311.outputs.python-path }}
           PY312: ${{ steps.py312.outputs.python-path }}
           PY313: ${{ steps.py313.outputs.python-path }}
+          PY314: ${{ steps.py314.outputs.python-path }}
         run: |
           set -euo pipefail
           "$PY312" -m pip install "maturin>=1.5,<2.0"
           "$PY312" -m maturin build --release --locked --out dist \
-            --target ${{ matrix.target }} -i "$PY311" "$PY312" "$PY313"
+            --target ${{ matrix.target }} -i "$PY311" "$PY312" "$PY313" "$PY314"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -273,7 +280,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.11", "3.12", "3.13"]
+        python: ["3.11", "3.12", "3.13", "3.14"]
         platform: [linux-x86_64, windows-x86_64, macos-arm64, macos-x86_64]
         include:
           - platform: linux-x86_64

@@ -55,9 +55,13 @@ jobs:
     name: fmt / check / clippy / test
     # Not ubuntu-latest: its system python3 is 3.14, and the kernel test's
     # sandboxed workload runs on the system python3 with the binding built for
-    # 3.12 below; the binding supports 3.11 to 3.13, never 3.14.
+    # 3.12 below; keep the kernel-layer test pinned to the same interpreter.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.13', '3.14']
     steps:
       # Minted for this job and expired an hour later, from the
       # organisation's GitHub App (Contents read-only, installed on the
@@ -129,12 +133,12 @@ jobs:
         working-directory: _PIMATIKA/pimatika
         run: cargo clippy --workspace --all-targets -- -D warnings
 
-      # The binding declares >=3.11,<3.14, and the full suite runs on 3.12 —
-      # pinned, not whichever interpreter the runner image carries this year.
-      # The release exercises a wheel on each of 3.11, 3.12 and 3.13.
+      # The Python tests run on all three supported integration versions.
+      # The kernel-layer workload uses Ubuntu 24.04's system 3.12.
+      # The release exercises a wheel on each of 3.11, 3.12, 3.13 and 3.14.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
       - name: The independent verifier's dependencies
         # `second_verifier_agrees.rs` compares this crate's verdict against an
@@ -218,6 +222,7 @@ jobs:
       # bypass, which needs root and naZelo's tooling. The same install as
       # naZelo's netns-integration workflow, with the bpftool tarball pinned.
       - name: The kernel layer, as root
+        if: matrix.python-version == '3.12'
         working-directory: _PIMATIKA/pimatika
         env:
           PIMATIKA_REQUIRE_KERNEL_LAYER: "1"

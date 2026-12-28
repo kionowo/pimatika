@@ -113,7 +113,7 @@ Release binaries of `pimatika-cli` for Linux, Windows and macOS are published
 with a `SHA256SUMS` manifest; see
 [Getting Started](GETTING-STARTED.md#1-install-the-cli). On macOS, Homebrew
 installs the same binaries: `brew install kionowo/pimatika/pimatika`. The
-Python binding is `pip install pimatika` (CPython 3.11, 3.12 or 3.13; see its
+Python binding is `pip install pimatika` (CPython 3.11–3.14; see its
 [README](https://github.com/kionowo/pimatika/blob/main/python/README.md)).
 
 Building from source needs Rust 1.89 or later. `litatoli-core`, the evidence
