@@ -270,8 +270,8 @@ The Python binding offers the same check on a loaded enforcer,
 returns the report as JSON, and `pimatika.digest_path(path)`.
 `pimatika.resolve_target_host(target)` returns the host the engine resolves a
 contract target to (`faß.invalid` → `xn--fa-hia.invalid`), for anything that
-projects a contract elsewhere. naZelo Trust runs the workload check before the
-sandbox starts (`nazelo-trust run --permit … --code … [--config …]
+projects a contract elsewhere. PiZeLi runs the workload check before the
+sandbox starts (`pizeli run --permit … --code … [--config …]
 [--dependencies …]`), refuses to launch on a difference, and seals the result in
 the run's chain either way. As here, the configuration and dependencies are
 compared only when their paths are given.

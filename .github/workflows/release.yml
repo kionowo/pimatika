@@ -406,7 +406,7 @@ jobs:
 
       # pimatika-nazelo, the permit-to-naZelo projection: pure Python, one
       # wheel. Its install beside nazelo and this release's binding is proven
-      # by nazelo-trust's composition CI, which builds the same wheel.
+      # by pizeli's composition CI, which builds the same wheel.
       - name: pimatika-nazelo's wheel
         run: |
           set -euo pipefail

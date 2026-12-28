@@ -50,14 +50,14 @@ the paths about to run and refuses a difference — `code_digest` always,
 `config_digest` and `dependency_digest` only when `--config` and
 `--dependencies` name their paths (a launcher that omits them gets `ok: true`
 with those two never compared). It needs the MAC key, to verify the permit
-first. naZelo Trust runs it before the sandbox starts, under the same rule, and
+first. PiZeLi runs it before the sandbox starts, under the same rule, and
 seals the result.
 
 What it covers, and what it does not:
 
 - It compares the **paths the launcher names**, at launch. A file the program
   reads from somewhere else, or one changed after the check, is outside it.
-- It is as strong as the launcher that calls it. Inside naZelo Trust the
+- It is as strong as the launcher that calls it. Inside PiZeLi the
   comparison happens before anything executes. A host that skips the call
   skips the check, as with the egress verdict itself.
 - The digest covers the **files** under the path, their names and their bytes.
