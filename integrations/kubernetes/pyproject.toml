@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pimatika-kubernetes"
-version = "0.1.2"
+version = "0.1.3"
 description = "Write a signed permit's egress as a CiliumNetworkPolicy or a Kubernetes NetworkPolicy"
 authors = [{name = "Kionowo", email = "support@pimatika.dev"}]
 readme = "README.md"
@@ -15,14 +15,14 @@ license = { text = "BUSL-1.1" }
 # dependency of pimatika-nazelo — but nothing here imports it or needs a kernel:
 # a cluster export uses the parser only.
 dependencies = [
-    "pimatika-nazelo>=0.1.2",
+    "pimatika-nazelo>=0.1.3",
     "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
 # The binding that refuses an unsigned manifest. Optional only for tests of the
 # export itself; without it `permit_to_policies` raises instead of trusting a file.
-verify = ["pimatika>=0.1.2"]
+verify = ["pimatika>=0.1.3"]
 
 [tool.uv.sources]
 pimatika-nazelo = { workspace = true }

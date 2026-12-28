@@ -41,75 +41,6 @@ impl DecisionReason {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn decision_reason_enum_is_exactly_frozen_eleven_values() {
-        let all = [
-            DecisionReason::TargetNotInUsageContracts,
-            DecisionReason::MethodNotAllowed,
-            DecisionReason::PayloadExceedsLimit,
-            DecisionReason::OverlayRestrictedDestination,
-            DecisionReason::OverlayRateLimited,
-            DecisionReason::PermitSignatureInvalid,
-            DecisionReason::PermitScopeMismatch,
-            DecisionReason::PurposeMismatch,
-            DecisionReason::DataClassMismatch,
-            DecisionReason::EvidenceWriteFailed,
-            DecisionReason::Contained,
-        ];
-        assert_eq!(all.len(), 11);
-        let serialized: Vec<String> = all
-            .iter()
-            .map(|r| serde_json::to_string(r).unwrap())
-            .collect();
-        let expected = [
-            "\"TARGET_NOT_IN_USAGE_CONTRACTS\"",
-            "\"METHOD_NOT_ALLOWED\"",
-            "\"PAYLOAD_EXCEEDS_LIMIT\"",
-            "\"OVERLAY_RESTRICTED_DESTINATION\"",
-            "\"OVERLAY_RATE_LIMITED\"",
-            "\"PERMIT_SIGNATURE_INVALID\"",
-            "\"PERMIT_SCOPE_MISMATCH\"",
-            "\"PURPOSE_MISMATCH\"",
-            "\"DATA_CLASS_MISMATCH\"",
-            "\"EVIDENCE_WRITE_FAILED\"",
-            "\"CONTAINED\"",
-        ];
-        assert_eq!(serialized, expected);
-        let err = serde_json::from_str::<DecisionReason>("\"OVERLAY_EXPIRED\"");
-        assert!(
-            err.is_err(),
-            "OVERLAY_EXPIRED must not be part of DecisionReason"
-        );
-    }
-
-    #[test]
-    fn egress_request_rejects_unknown_fields() {
-        let json = r#"{
-            "workload_id":"w","target":"https://x","method":"GET",
-            "payload_kb":1,"purpose":"p","data_class":"public",
-            "smuggled":"value"
-        }"#;
-        let err = serde_json::from_str::<EgressRequest>(json);
-        assert!(err.is_err(), "unknown request field must be rejected");
-    }
-
-    #[test]
-    fn overlay_rejects_unknown_fields() {
-        let json = r#"{
-            "overlay_id":"o","expires_at":"9999-12-31T00:00:00Z",
-            "restricted_targets":[],"max_rate_per_min":null,"max_payload_kb":null,
-            "signature":"","key_id":null,"base_permit_digest":"blake3:0",
-            "smuggled":"value"
-        }"#;
-        let err = serde_json::from_str::<Overlay>(json);
-        assert!(err.is_err(), "unknown overlay field must be rejected");
-    }
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EgressRequest {
@@ -220,4 +151,73 @@ pub enum PimatikaError {
     EvidenceWrite(String),
     #[error("trusted timestamp failed: {0}")]
     Timestamp(String),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn decision_reason_enum_is_exactly_frozen_eleven_values() {
+        let all = [
+            DecisionReason::TargetNotInUsageContracts,
+            DecisionReason::MethodNotAllowed,
+            DecisionReason::PayloadExceedsLimit,
+            DecisionReason::OverlayRestrictedDestination,
+            DecisionReason::OverlayRateLimited,
+            DecisionReason::PermitSignatureInvalid,
+            DecisionReason::PermitScopeMismatch,
+            DecisionReason::PurposeMismatch,
+            DecisionReason::DataClassMismatch,
+            DecisionReason::EvidenceWriteFailed,
+            DecisionReason::Contained,
+        ];
+        assert_eq!(all.len(), 11);
+        let serialized: Vec<String> = all
+            .iter()
+            .map(|r| serde_json::to_string(r).unwrap())
+            .collect();
+        let expected = [
+            "\"TARGET_NOT_IN_USAGE_CONTRACTS\"",
+            "\"METHOD_NOT_ALLOWED\"",
+            "\"PAYLOAD_EXCEEDS_LIMIT\"",
+            "\"OVERLAY_RESTRICTED_DESTINATION\"",
+            "\"OVERLAY_RATE_LIMITED\"",
+            "\"PERMIT_SIGNATURE_INVALID\"",
+            "\"PERMIT_SCOPE_MISMATCH\"",
+            "\"PURPOSE_MISMATCH\"",
+            "\"DATA_CLASS_MISMATCH\"",
+            "\"EVIDENCE_WRITE_FAILED\"",
+            "\"CONTAINED\"",
+        ];
+        assert_eq!(serialized, expected);
+        let err = serde_json::from_str::<DecisionReason>("\"OVERLAY_EXPIRED\"");
+        assert!(
+            err.is_err(),
+            "OVERLAY_EXPIRED must not be part of DecisionReason"
+        );
+    }
+
+    #[test]
+    fn egress_request_rejects_unknown_fields() {
+        let json = r#"{
+            "workload_id":"w","target":"https://x","method":"GET",
+            "payload_kb":1,"purpose":"p","data_class":"public",
+            "smuggled":"value"
+        }"#;
+        let err = serde_json::from_str::<EgressRequest>(json);
+        assert!(err.is_err(), "unknown request field must be rejected");
+    }
+
+    #[test]
+    fn overlay_rejects_unknown_fields() {
+        let json = r#"{
+            "overlay_id":"o","expires_at":"9999-12-31T00:00:00Z",
+            "restricted_targets":[],"max_rate_per_min":null,"max_payload_kb":null,
+            "signature":"","key_id":null,"base_permit_digest":"blake3:0",
+            "smuggled":"value"
+        }"#;
+        let err = serde_json::from_str::<Overlay>(json);
+        assert!(err.is_err(), "unknown overlay field must be rejected");
+    }
 }

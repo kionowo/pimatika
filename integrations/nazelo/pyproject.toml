@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pimatika-nazelo"
-version = "0.1.2"
+version = "0.1.3"
 description = "Compile a signed permit's usage contracts into a naZelo eBPF egress allow-list"
 authors = [{name = "Kionowo", email = "support@pimatika.dev"}]
 readme = "README.md"
@@ -18,7 +18,7 @@ license = { text = "BUSL-1.1" }
 # out was a broken install, discovered at the first run.
 dependencies = [
     "pyyaml>=6.0",
-    "pimatika>=0.1.2",
+    "pimatika>=0.1.3",
     "nazelo>=0.1.1",
 ]
 
