@@ -15,7 +15,7 @@ find_bin() {
   echo "$2"
 }
 PIMATIKA="$(find_bin "$HERE/../.." pimatika-cli PIMATIKA_CLI)"
-LITATOLI="$(find_bin "$HERE/../../../../_LITATOLI/litatoli" litatoli LITATOLI_BIN)"
+LITATOLI="$(find_bin "$HERE/../../../litatoli" litatoli LITATOLI_BIN)"
 
 PUBKEY="$(python3 - "$OUT/permit-signed.yaml" <<'EOF'
 import sys, yaml

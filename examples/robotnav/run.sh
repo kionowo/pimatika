@@ -27,7 +27,7 @@ find_bin() {
   echo "$2"
 }
 PIMA="$(find_bin "$HERE/../.." pimatika-cli PIMATIKA_CLI)"
-LIT="$(find_bin "$HERE/../../../../_LITATOLI/litatoli" litatoli LITATOLI_BIN)"
+LIT="$(find_bin "$HERE/../../../litatoli" litatoli LITATOLI_BIN)"
 
 [ -f "$HERE/assets/ssd_mobilenet.onnx" ] || { echo "fetching assets…"; python3 "$HERE/fetch_assets.py"; }
 

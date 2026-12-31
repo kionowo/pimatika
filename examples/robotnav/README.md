@@ -93,7 +93,7 @@ verify the exported bundle offline — then flip one byte and watch it fail.
 
 ```bash
 # binaries: PIMATIKA_CLI and LITATOLI_BIN, else target/release (then target/debug)
-#   of ../.. (pimatika) and ../../../../_LITATOLI/litatoli, else PATH
+#   of ../.. (pimatika) and ../../../litatoli, else PATH
 # python deps: numpy onnxruntime pillow blake3 pyyaml
 ./run.sh                 # fetch assets, build a signed sealed run + bundle, serve the UI
 #   open http://localhost:8080  (on the RPi)  or  http://<pi-ip>:8080  (from a laptop)
@@ -101,16 +101,16 @@ LOOPS=20 PORT=9000 ./run.sh     # longer replay, custom port
 ./run.sh --no-serve             # build the run + bundle only
 ```
 
-## What run.sh does (the full P1–P9 story in one app)
+## What run.sh does
 
 1. A **root** key signs a **key registry** authorizing a permit-signer key and an
-   evidence-signer key (rotation-ready — P6/P7).
-2. Signs the **permit**, binding `model_digest` to the SSD-MobileNet ONNX (P1).
+   evidence-signer key (rotation-ready).
+2. Signs the **permit**, binding `model_digest` to the SSD-MobileNet ONNX.
 3. **perceive_seal.py** replays real frames → SSD detection → `AVOID`/`CLEAR`
    → seals each perception (input/output hashes, decision, detections) into the
-   chain, and writes an annotated frame + a UI event (P2).
-4. Appends a **Merkle checkpoint** over the run (P9).
-5. Assembles a portable **bundle** (permit + evidence + registry + model — P8).
+   chain, and writes an annotated frame + a UI event.
+4. Appends a **Merkle checkpoint** over the run.
+5. Assembles a portable **bundle** (permit + evidence + registry + model).
 6. Serves the UI. The auditor panel pins **only the root**, no secret.
 
 ## The 3 panels

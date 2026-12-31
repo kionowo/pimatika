@@ -78,7 +78,7 @@ jobs:
       - name: Checkout pimatika
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: _PIMATIKA/pimatika
+          path: pimatika
 
       # litatoli-core is a git dependency on kionowo/litatoli, which is private
       # until the 23 December 2026 launch: cargo fetches it with git, through
@@ -96,7 +96,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kionowo/litatoli
-          path: _LITATOLI/litatoli
+          path: litatoli
           token: ${{ steps.token.outputs.token }}
 
       # The naZelo projection's rule tests import naZelo itself, another
@@ -105,7 +105,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: kionowo/nazelo
-          path: _NAZELO/nazelo
+          path: nazelo
           token: ${{ steps.token.outputs.token }}
 
       - name: Install Rust toolchain (rustfmt + clippy)
@@ -117,20 +117,20 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
-            _PIMATIKA/pimatika
-            _PIMATIKA/pimatika/python
-            _LITATOLI/litatoli
+            pimatika
+            pimatika/python
+            litatoli
 
       - name: Formatting
-        working-directory: _PIMATIKA/pimatika
+        working-directory: pimatika
         run: cargo fmt --all --check
 
       - name: Check
-        working-directory: _PIMATIKA/pimatika
+        working-directory: pimatika
         run: cargo check --workspace
 
       - name: Clippy
-        working-directory: _PIMATIKA/pimatika
+        working-directory: pimatika
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       # The Python tests run on all three supported integration versions.
@@ -153,7 +153,7 @@ jobs:
         run: python -m pip install --upgrade pip blake3 cryptography pyyaml "idna==3.18"
 
       - name: Test
-        working-directory: _PIMATIKA/pimatika
+        working-directory: pimatika
         run: cargo test --workspace
 
       # This project is mostly Rust, and its Python was running nowhere: one
@@ -164,7 +164,7 @@ jobs:
       # with no litatoli binary, 22 of their tests skipped. pimatika-cli is
       # already in target/ from the Test step.
       - name: The litatoli verifier the demo tests drive
-        working-directory: _LITATOLI/litatoli
+        working-directory: litatoli
         run: cargo build --bin litatoli
 
       # The robotnav demo's detector and frames (~31 MB). fetch_assets.py checks
@@ -174,16 +174,16 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            _PIMATIKA/pimatika/examples/robotnav/assets
-            _PIMATIKA/pimatika/examples/robotnav/frames
-          key: robotnav-assets-${{ hashFiles('_PIMATIKA/pimatika/examples/robotnav/fetch_assets.py') }}
+            pimatika/examples/robotnav/assets
+            pimatika/examples/robotnav/frames
+          key: robotnav-assets-${{ hashFiles('pimatika/examples/robotnav/fetch_assets.py') }}
 
       - name: The robotnav assets
-        working-directory: _PIMATIKA/pimatika
+        working-directory: pimatika
         run: python examples/robotnav/fetch_assets.py
 
       - name: Python tests
-        working-directory: _PIMATIKA/pimatika
+        working-directory: pimatika
         env:
           # A test that needs the binding fails here instead of skipping.
           PIMATIKA_REQUIRE_BINDING: "1"
@@ -201,7 +201,7 @@ jobs:
           # whole collection on an ImportError, so NONE of the Python tests ran
           # — a red step that said "1 error during collection" rather than
           # naming a single failing assertion.
-          python -m pip install -e ../../_NAZELO/nazelo
+          python -m pip install -e ../nazelo
           python -m pip install -e integrations/nazelo
           # The cluster export reuses that package's contract parser.
           python -m pip install -e integrations/kubernetes
@@ -223,7 +223,7 @@ jobs:
       # naZelo's netns-integration workflow, with the bpftool tarball pinned.
       - name: The kernel layer, as root
         if: matrix.python-version == '3.12'
-        working-directory: _PIMATIKA/pimatika
+        working-directory: pimatika
         env:
           PIMATIKA_REQUIRE_KERNEL_LAYER: "1"
           BPFTOOL_URL: https://github.com/libbpf/bpftool/releases/download/v7.7.0/bpftool-v7.7.0-amd64.tar.gz

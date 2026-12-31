@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Portable proof bundle demo (P8, with P6/P7 trust anchor + rotation):
+# Portable proof bundle demo (with trust anchor + rotation):
 #   1. root key signs a registry authorizing the permit + evidence signer keys
 #   2. build/sign permit, seal inferences (all under the registry's leaf keys)
 #   3. assemble a bundle dir; verify it OFFLINE pinning only the ROOT
@@ -16,7 +16,7 @@ find_bin() {
   echo "$2"
 }
 PIMATIKA="$(find_bin "$HERE/../.." pimatika-cli PIMATIKA_CLI)"
-LITATOLI="$(find_bin "$HERE/../../../../_LITATOLI/litatoli" litatoli LITATOLI_BIN)"
+LITATOLI="$(find_bin "$HERE/../../../litatoli" litatoli LITATOLI_BIN)"
 rm -rf "$OUT" && mkdir -p "$OUT"
 
 echo "== provision keys: root, permit signer, evidence signer =="

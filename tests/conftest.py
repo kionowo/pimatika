@@ -35,24 +35,31 @@ def find_binary(name: str, env_var: str, tree: pathlib.Path, prefer_tree: bool) 
     return None
 
 
+def litatoli_checkout() -> pathlib.Path:
+    """A litatoli checkout beside this one, or one folder away."""
+    beside = REPO.parent / "litatoli"
+    away = sorted(REPO.parent.parent.glob("*/litatoli"))
+    return next((p for p in [beside, *away] if (p / "Cargo.toml").exists()), beside)
+
+
 @pytest.fixture(scope="session")
 def binaries():
     """Both verifier binaries, or a skip that says exactly what is missing.
 
     litatoli lives in a sibling repository that a pimatika checkout does not
-    contain (see CLAUDE.md § Git Topology), so its absence is a legitimate
+    contain, so its absence is a legitimate
     state — but it is reported, never passed over in silence.
     """
     pimatika = find_binary("pimatika-cli", "PIMATIKA_CLI", REPO, prefer_tree=True)
     litatoli = find_binary(
-        "litatoli", "LITATOLI_BIN", REPO.parent.parent / "_LITATOLI" / "litatoli",
+        "litatoli", "LITATOLI_BIN", litatoli_checkout(),
         prefer_tree=False,
     )
     missing = [n for n, p in (("pimatika-cli", pimatika), ("litatoli", litatoli)) if not p]
     if missing:
         pytest.skip(
             f"the demo's verifiers are not built: {', '.join(missing)}. "
-            "Build them (cargo build --release in pimatika and in _LITATOLI/litatoli) "
+            "Build them (cargo build --release in pimatika and in litatoli) "
             "or point PIMATIKA_CLI / LITATOLI_BIN at them."
         )
     return {"pimatika": pimatika, "litatoli": litatoli}

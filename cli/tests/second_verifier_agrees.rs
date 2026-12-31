@@ -1005,12 +1005,17 @@ fn both_verifiers_agree_on_the_chain_the_docs_publish() {
     // That sentence is a promise about these four files specifically, so it is
     // checked against these four files and not against a synthetic stand-in.
     //
-    // The path is the one the workspace Cargo.toml already uses for
-    // `litatoli-core`: if this crate compiles, the checkout is there.
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .unwrap()
-        .join("../../_LITATOLI/litatoli/docs/first-chain");
+    // They are in a litatoli checkout, beside this one or one folder away.
+    let beside = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let away = std::fs::read_dir(beside.join(".."))
+        .into_iter()
+        .flatten()
+        .flatten();
+    let dir = std::iter::once(beside.clone())
+        .chain(away.map(|folder| folder.path()))
+        .map(|folder| folder.join("litatoli/docs/first-chain"))
+        .find(|dir| dir.join("chain.jsonl").exists())
+        .unwrap_or_else(|| beside.join("litatoli/docs/first-chain"));
     if !dir.join("chain.jsonl").exists() {
         panic!(
             "the published specimen is missing at {} — the docs page invites a \

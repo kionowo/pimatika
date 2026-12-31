@@ -20,7 +20,7 @@ find_bin() { # $1 repo dir, $2 bin name, $3 env override
   echo "$2" # hope for PATH
 }
 PIMATIKA="$(find_bin "$HERE/../.." pimatika-cli PIMATIKA_CLI)"
-LITATOLI="$(find_bin "$HERE/../../../../_LITATOLI/litatoli" litatoli LITATOLI_BIN)"
+LITATOLI="$(find_bin "$HERE/../../../litatoli" litatoli LITATOLI_BIN)"
 echo "pimatika-cli: $PIMATIKA"
 echo "litatoli    : $LITATOLI"
 

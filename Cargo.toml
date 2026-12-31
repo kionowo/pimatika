@@ -33,8 +33,7 @@ uuid = { version = "1", features = ["v4", "v7"] }
 unicode-normalization = "0.1"
 clap = { version = "4", features = ["derive"] }
 # A git dependency on the tagged release, so that a clone of this repository
-# builds on its own: the sibling path it used before
-# (`../../_LITATOLI/litatoli/core`) exists only in our development tree.
+# builds on its own.
 # `version` alongside `git`: cargo strips the git source on publish and
 # resolves from crates.io, so this still publishes once litatoli-core does.
 # To build against a litatoli checkout you are editing, override it locally:

@@ -1175,7 +1175,7 @@ attestation_proof:
     fn run_id_is_copied_from_request_to_decision() {
         // The run's correlation id must survive onto EVERY decision — allow and
         // deny — so a run is traceable across naZelo, PimaTika and Litatoli by one
-        // key (ADR-0005).
+        // key.
         let key = test_key();
 
         let (_y, permit) = build_signed_permit(&key);
@@ -2032,7 +2032,7 @@ attestation_proof:
     }
 
     // -----------------------------------------------------------------------
-    // Multiple usage contracts sharing one target (Comment 1)
+    // Multiple usage contracts sharing one target
     // -----------------------------------------------------------------------
 
     /// Two contracts on the SAME target with different purpose/data_class/
@@ -2179,7 +2179,7 @@ attestation_proof:
     }
 
     // -----------------------------------------------------------------------
-    // gRPC scheme-aware method handling (Comment 5)
+    // gRPC scheme-aware method handling
     // -----------------------------------------------------------------------
 
     fn grpc_permit_yaml() -> &'static str {
@@ -2276,7 +2276,7 @@ attestation_proof:
     }
 
     // -----------------------------------------------------------------------
-    // Credential-bearing targets never allowed (Comment 2)
+    // Credential-bearing targets never allowed
     // -----------------------------------------------------------------------
 
     #[test]
@@ -2360,7 +2360,7 @@ attestation_proof:
     }
 
     // -----------------------------------------------------------------------
-    // Strict evidence failure fails an allowed egress closed (Comment 3)
+    // Strict evidence failure fails an allowed egress closed
     // -----------------------------------------------------------------------
 
     #[test]
@@ -2443,7 +2443,7 @@ attestation_proof:
     }
 
     // -----------------------------------------------------------------------
-    // Expired overlay leaves no stale id and emits OVERLAY_EXPIRED (Comment 4)
+    // Expired overlay leaves no stale id and emits OVERLAY_EXPIRED
     // -----------------------------------------------------------------------
 
     #[test]

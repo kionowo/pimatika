@@ -11,7 +11,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIMATIKA_REPO="$(cd "$HERE/../.." && pwd)"
-LITATOLI_REPO="${LITATOLI_REPO:-$(cd "$HERE/../../../../_LITATOLI/litatoli" 2>/dev/null && pwd || true)}"
+LITATOLI_REPO="${LITATOLI_REPO:-$(cd "$HERE/../../../litatoli" 2>/dev/null && pwd || true)}"
 TARGET="aarch64-unknown-linux-musl"
 DIST="$HERE/dist"
 STAGE="$DIST/robotnav-aarch64"

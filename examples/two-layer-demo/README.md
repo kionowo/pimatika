@@ -107,7 +107,7 @@ pimatika-nazelo`, which brings the `pimatika` binding and `nazelo`.
 `../../target/release/pimatika-cli`, a build of this repository). `litatoli` is
 found through `LITATOLI_BIN`, as in the other examples (`LITATOLI_CLI`, the name
 this script read before, still works), else a build of a litatoli checkout
-beside this one (`../../../../_LITATOLI/litatoli/target/release/litatoli`), else
+beside this one (`../../../litatoli/target/release/litatoli`), else
 `litatoli` on `PATH`. To use the release binaries, set `PIMATIKA_CLI` and put
 `litatoli` on `PATH` or name it in `LITATOLI_BIN` — `sudo -E env "PATH=$PATH"`
 keeps all three.

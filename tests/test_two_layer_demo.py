@@ -384,11 +384,11 @@ def _fake_litatoli(directory: pathlib.Path) -> pathlib.Path:
 
 def _run_demo_until_keygen(tmp_path: pathlib.Path, path_env: str, **names: str):
     # The script alone, away from this checkout: the sibling litatoli build it
-    # looks for (../../../../_LITATOLI) must not exist, or it would shadow PATH.
+    # looks for (../../../litatoli) must not exist, or it would shadow PATH.
     demo = tmp_path / "demo"
     demo.mkdir()
     shutil.copy(_DEMO / "run_demo.sh", demo / "run_demo.sh")
-    sibling = demo / "../../../../_LITATOLI/litatoli/target/release/litatoli"
+    sibling = demo / "../../../litatoli/target/release/litatoli"
     if sibling.exists():
         pytest.skip(f"a litatoli build sits where the script looks first: {sibling.resolve()}")
     ran = tmp_path / "ran"

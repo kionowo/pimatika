@@ -48,7 +48,7 @@ pub struct EgressRequest {
     pub request_id: Option<String>,
     /// Correlation id for the whole run — the SAME id naZelo stamps into its
     /// evidence, so a run is traceable across naZelo, PimaTika and Litatoli by one
-    /// key (ADR-0005). Supplied by the caller for a correlated
+    /// key. Supplied by the caller for a correlated
     /// run; absent otherwise.
     #[serde(default)]
     pub run_id: Option<String>,
@@ -79,7 +79,7 @@ pub struct EgressDecision {
     pub request_id: String,
     pub request_id_missing_warning: bool,
     /// The run's correlation id, echoed from the request — the join key with
-    /// naZelo's evidence and Litatoli's chain (ADR-0005). Empty when the caller
+    /// naZelo's evidence and Litatoli's chain. Empty when the caller
     /// supplied none.
     #[serde(default)]
     pub run_id: String,

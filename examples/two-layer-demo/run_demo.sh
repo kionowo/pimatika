@@ -24,10 +24,10 @@ PIMATIKA_CLI="${PIMATIKA_CLI:-../../target/release/pimatika-cli}"
 # then whatever `litatoli` is on PATH (a release binary, a Homebrew install).
 LITATOLI="${LITATOLI_BIN:-${LITATOLI_CLI:-}}"
 if [ -z "$LITATOLI" ]; then
-    LITATOLI=../../../../_LITATOLI/litatoli/target/release/litatoli
+    LITATOLI=../../../litatoli/target/release/litatoli
     [ -x "$LITATOLI" ] || LITATOLI="$(command -v litatoli || true)"
 fi
-: "${LITATOLI:?litatoli not found: set LITATOLI_BIN, build ../../../../_LITATOLI/litatoli, or put litatoli on PATH}"
+: "${LITATOLI:?litatoli not found: set LITATOLI_BIN, build ../../../litatoli, or put litatoli on PATH}"
 
 # The Ed25519 keypair is what makes the result auditor-grade: the MAC that
 # chains the log is a shared secret, so a log re-signed with an attacker's own

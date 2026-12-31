@@ -3,13 +3,6 @@
 # `nav` is the authority on what ships: a document under `docs/` that is not
 # listed here fails the build (`--strict`), and so does a link that lands
 # nowhere or a nav entry whose file is gone.
-#
-# There is no `docs-internal/` here, and that is a finding, not an omission.
-# Every document in this repository is something a licensee needs — the permit
-# schema, the trust boundary, the bundle format an auditor verifies offline.
-# Nothing was held back because nothing had to be. The one file that would have
-# qualified, a DNS-drift measurement scratch directory, is gitignored and never
-# left the machine that produced it.
 site_name: Pimatika
 site_description: A deny-by-default egress judge for AI agents — decide from a signed manifest, and seal the verdict as evidence.
 site_url: https://docs.pimatika.dev/

@@ -34,7 +34,7 @@ export PIMATIKA_CLI=/path/to/pimatika-cli LITATOLI_BIN=/path/to/litatoli
 The scripts take `pimatika-cli` and `litatoli` from `PIMATIKA_CLI` and
 `LITATOLI_BIN`, else from `target/release` (then `target/debug`) of this
 repository and of a litatoli checkout beside it
-(`../../../../_LITATOLI/litatoli` from here), else from `PATH`. The release
+(`../../../litatoli` from here), else from `PATH`. The release
 binaries of both work. `run_demo.sh` and `attacks.sh` take another output
 directory as their first argument.
 

@@ -17,7 +17,7 @@ find_bin() {
   done
   echo "$2"
 }
-LITATOLI="$(find_bin "$HERE/../../../../_LITATOLI/litatoli" litatoli LITATOLI_BIN)"
+LITATOLI="$(find_bin "$HERE/../../../litatoli" litatoli LITATOLI_BIN)"
 B="$OUT/bench"
 rm -rf "$B" && mkdir -p "$B"
 

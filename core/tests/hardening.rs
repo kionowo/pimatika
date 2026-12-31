@@ -1,5 +1,5 @@
-//! Regressions from the pre-launch security review (2026-11-30): each test is
-//! the review's repro, turned into the behaviour that must hold.
+//! Security regressions: each test is a way past the enforcer, turned into the
+//! behaviour that must hold.
 
 use pimatika_core::drift::{DriftAccumulator, DriftBaseline};
 use pimatika_core::litatoli_core::hasher::SigningKey;
